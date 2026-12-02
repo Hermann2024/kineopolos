@@ -1,0 +1,16 @@
+# Blueprint Render — Kinéopolos (Next.js + Prisma SQLite demo)
+services:
+  - type: web
+    name: kineopolos
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        value: file:/app/data/kineopolos.db
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: NEXT_PUBLIC_APP_URL
+        value: https://kineopolos.onrender.com

@@ -1,0 +1,626 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  PRACTITIONER
+  SECRETARY
+}
+
+enum Plan {
+  ESSAI
+  SOLO
+  CABINET
+  CENTRE
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NOSHOW
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PAID
+  CANCELLED
+}
+
+enum ConsentStatus {
+  PENDING
+  SIGNED
+  REVOKED
+}
+
+enum FseStatus {
+  DRAFT
+  DROITS_OK
+  SIGNED
+  READY
+  IN_LOT
+  TRANSMITTING
+  ACCEPTED
+  REJECTED
+  PAID_AMO
+  CANCELLED
+  DUPLICATA
+}
+
+enum FseMode {
+  NORMAL
+  DEGRADE
+  APCV
+}
+
+enum LotStatus {
+  OPEN
+  CLOSED
+  TRANSMITTING
+  ACKNOWLEDGED
+  PARTIAL
+  REJECTED
+}
+
+enum ScorStatus {
+  PENDING
+  ATTACHED
+  SENT
+  ACCEPTED
+  REJECTED
+}
+
+enum CndaMaturity {
+  SIMULATION
+  INTEGRATION
+  RECETTE
+  AGREMENT_PENDING
+  AGREE
+}
+
+enum MessageChannel {
+  SMS
+  WHATSAPP
+  EMAIL
+  INAPP
+}
+
+enum MessageStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  FAILED
+  READ
+}
+
+enum MessageDirection {
+  OUTBOUND
+  INBOUND
+}
+
+model Organization {
+  id              String   @id @default(cuid())
+  name            String
+  slug            String   @unique
+  email           String?
+  phone           String?
+  address         String?
+  city            String?
+  postalCode      String?
+  siret           String?
+  rpps            String?
+  adeli           String?
+  finess          String?
+  plan            Plan     @default(ESSAI)
+  trialEndsAt     DateTime?
+  bookingOpen     Boolean  @default(true)
+  sessionPrice    Float    @default(55)
+  sessionDuration Int      @default(30)
+  logoUrl         String?
+  stripeCustomerId String?
+  stripeSubId     String?
+  smsEnabled      Boolean  @default(true)
+  whatsappEnabled Boolean  @default(true)
+  reminderHours   Int      @default(24)
+  /// Identifiants / conformité CNDA
+  nie             String?
+  nil             String?
+  softwareVersion String   @default("1.0.0-cnda")
+  cndaAgreementNo String?
+  cndaMaturity    CndaMaturity @default(SIMULATION)
+  reseauDistant   Boolean  @default(true)
+  scorEnabled     Boolean  @default(true)
+  apcvEnabled     Boolean  @default(true)
+  adrEnabled      Boolean  @default(true)
+  facturationEngine String @default("kineopolos-sim")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  users         User[]
+  patients      Patient[]
+  appointments  Appointment[]
+  sessions      Session[]
+  invoices      Invoice[]
+  exercises     Exercise[]
+  prescriptions ExercisePrescription[]
+  consents      Consent[]
+  rooms         Room[]
+  fses          Fse[]
+  messages      Message[]
+  painLogs      PainLog[]
+  patientMessages PatientMessage[]
+  cpsSessions   CpsSession[]
+  vitaleReadings VitaleReading[]
+  transmissionLots TransmissionLot[]
+  noemieReturns NoemieReturn[]
+  scorDocuments ScorDocument[]
+  cndaAuditLogs CndaAuditLog[]
+  clinicalScores ClinicalScore[]
+  waitlistEntries WaitlistEntry[]
+  checkIns      CheckIn[]
+}
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  passwordHash   String
+  firstName      String
+  lastName       String
+  role           Role     @default(OWNER)
+  color          String   @default("#0D7377")
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  appointments Appointment[]
+  sessions     Session[]
+  invoices     Invoice[]
+  fses         Fse[]
+  cpsSessions  CpsSession[]
+  cndaAuditLogs CndaAuditLog[]
+}
+
+model Patient {
+  id             String   @id @default(cuid())
+  firstName      String
+  lastName       String
+  email          String?
+  phone          String?
+  birthDate      DateTime?
+  gender         String?
+  address        String?
+  city           String?
+  postalCode     String?
+  profession     String?
+  doctor         String?
+  insurance      String?
+  notes          String?
+  allergies      String?
+  history        String?
+  nir            String?
+  portalPin      String?
+  portalEnabled  Boolean  @default(true)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  appointments    Appointment[]
+  sessions        Session[]
+  invoices        Invoice[]
+  prescriptions   ExercisePrescription[]
+  consents        Consent[]
+  bodyCharts      BodyChart[]
+  fses            Fse[]
+  messages        Message[]
+  painLogs        PainLog[]
+  patientMessages PatientMessage[]
+  vitaleReadings  VitaleReading[]
+  scorDocuments   ScorDocument[]
+  clinicalScores  ClinicalScore[]
+  waitlistEntries WaitlistEntry[]
+  checkIns        CheckIn[]
+}
+
+model Room {
+  id             String @id @default(cuid())
+  name           String
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  appointments   Appointment[]
+}
+
+model Appointment {
+  id             String            @id @default(cuid())
+  title          String
+  startAt        DateTime
+  endAt          DateTime
+  status         AppointmentStatus @default(SCHEDULED)
+  type           String            @default("Séance")
+  notes          String?
+  reminderSent   Boolean           @default(false)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  patientId      String?
+  patient        Patient? @relation(fields: [patientId], references: [id], onDelete: SetNull)
+  practitionerId String?
+  practitioner   User? @relation(fields: [practitionerId], references: [id], onDelete: SetNull)
+  roomId         String?
+  room           Room? @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Session {
+  id             String   @id @default(cuid())
+  date           DateTime @default(now())
+  duration       Int      @default(30)
+  motif          String?
+  anamnese       String?
+  assessment     String?
+  treatment      String?
+  techniques     String?
+  evolution      String?
+  painScore      Int?
+  goals          String?
+  nextSteps      String?
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  patientId      String
+  patient        Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  practitionerId String?
+  practitioner   User? @relation(fields: [practitionerId], references: [id], onDelete: SetNull)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  bodyCharts BodyChart[]
+  fses       Fse[]
+}
+
+model BodyChart {
+  id        String   @id @default(cuid())
+  side      String   @default("front")
+  markers   String
+  notes     String?
+  patientId String
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  sessionId String?
+  session   Session? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+}
+
+model Invoice {
+  id               String        @id @default(cuid())
+  number           String
+  date             DateTime      @default(now())
+  amount           Float
+  status           InvoiceStatus @default(DRAFT)
+  description      String?
+  paymentMethod    String?
+  paidAt           DateTime?
+  stripeSessionId  String?
+  stripePaymentId  String?
+  organizationId   String
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  patientId        String
+  patient          Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  practitionerId   String?
+  practitioner     User? @relation(fields: [practitionerId], references: [id], onDelete: SetNull)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([organizationId, number])
+}
+
+model Exercise {
+  id             String   @id @default(cuid())
+  title          String
+  category       String
+  description    String?
+  instructions   String?
+  duration       String?
+  difficulty     String   @default("Intermédiaire")
+  videoUrl       String?
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  isGlobal       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  prescriptions ExercisePrescription[]
+}
+
+model ExercisePrescription {
+  id             String   @id @default(cuid())
+  sets           Int      @default(3)
+  reps           String   @default("10")
+  frequency      String   @default("1x/jour")
+  notes          String?
+  startDate      DateTime @default(now())
+  endDate        DateTime?
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  patientId      String
+  patient        Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  exerciseId     String
+  exercise       Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+}
+
+model Consent {
+  id             String        @id @default(cuid())
+  type           String
+  status         ConsentStatus @default(PENDING)
+  content        String
+  signedAt       DateTime?
+  signatureName  String?
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  patientId      String
+  patient        Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Fse {
+  id              String    @id @default(cuid())
+  number          String
+  status          FseStatus @default(DRAFT)
+  mode            FseMode   @default(NORMAL)
+  actsJson        String
+  amountAmo       Float     @default(0)
+  amountAmc       Float     @default(0)
+  amountPatient   Float     @default(0)
+  totalAmount     Float     @default(0)
+  nir             String?
+  regime          String    @default("01")
+  natureAssurance String    @default("0")
+  careDate        DateTime  @default(now())
+  prescriptionRef String?
+  prescriptionDate DateTime?
+  amcContract     String?
+  cpsSerial       String?
+  signedAt        DateTime?
+  signatureHash   String?
+  droitsJson      String?
+  transmittedAt   DateTime?
+  acceptedAt      DateTime?
+  rejectionReason String?
+  noemieCode      String?
+  softwareVersion String?
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  patientId       String
+  patient         Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  practitionerId  String?
+  practitioner    User? @relation(fields: [practitionerId], references: [id], onDelete: SetNull)
+  sessionId       String?
+  session         Session? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  lotId           String?
+  lot             TransmissionLot? @relation(fields: [lotId], references: [id], onDelete: SetNull)
+  vitaleReadingId String?
+  vitaleReading   VitaleReading? @relation(fields: [vitaleReadingId], references: [id], onDelete: SetNull)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  scorDocuments ScorDocument[]
+  noemieReturns NoemieReturn[]
+
+  @@unique([organizationId, number])
+}
+
+model CpsSession {
+  id             String   @id @default(cuid())
+  serial         String
+  holderName     String
+  rpps           String?
+  adeli          String?
+  specialty      String   @default("Masseur-kinésithérapeute")
+  active         Boolean  @default(true)
+  connectedAt    DateTime @default(now())
+  disconnectedAt DateTime?
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VitaleReading {
+  id             String   @id @default(cuid())
+  source         String   @default("CARTE") // CARTE | APCV | DEGRADE
+  nir            String
+  birthDate      String?
+  quality        String?
+  regime         String   @default("01")
+  caisse         String?
+  centreGestion  String?
+  droitsOuverts  Boolean  @default(true)
+  amcPresent     Boolean  @default(false)
+  amcName        String?
+  amcContract    String?
+  rawJson        String?
+  readAt         DateTime @default(now())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  patientId      String
+  patient        Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  fses Fse[]
+}
+
+model TransmissionLot {
+  id             String    @id @default(cuid())
+  number         String
+  status         LotStatus @default(OPEN)
+  fseCount       Int       @default(0)
+  totalAmount    Float     @default(0)
+  closedAt       DateTime?
+  transmittedAt  DateTime?
+  ackAt          DateTime?
+  ackCode        String?
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  fses          Fse[]
+  noemieReturns NoemieReturn[]
+
+  @@unique([organizationId, number])
+}
+
+model NoemieReturn {
+  id             String   @id @default(cuid())
+  code           String
+  label          String
+  detail         String?
+  receivedAt     DateTime @default(now())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  fseId          String?
+  fse            Fse? @relation(fields: [fseId], references: [id], onDelete: SetNull)
+  lotId          String?
+  lot            TransmissionLot? @relation(fields: [lotId], references: [id], onDelete: SetNull)
+}
+
+model ScorDocument {
+  id             String     @id @default(cuid())
+  type           String
+  fileName       String
+  status         ScorStatus @default(PENDING)
+  notes          String?
+  sentAt         DateTime?
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  patientId      String
+  patient        Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  fseId          String?
+  fse            Fse? @relation(fields: [fseId], references: [id], onDelete: SetNull)
+  createdAt      DateTime @default(now())
+}
+
+model CndaAuditLog {
+  id             String   @id @default(cuid())
+  action         String
+  entityType     String
+  entityId       String?
+  detail         String?
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String?
+  user           User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt      DateTime @default(now())
+}
+
+model Message {
+  id             String           @id @default(cuid())
+  channel        MessageChannel
+  status         MessageStatus    @default(QUEUED)
+  direction      MessageDirection @default(OUTBOUND)
+  toAddress      String
+  body           String
+  providerId     String?
+  error          String?
+  sentAt         DateTime?
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  patientId      String?
+  patient        Patient? @relation(fields: [patientId], references: [id], onDelete: SetNull)
+  createdAt      DateTime @default(now())
+}
+
+model PainLog {
+  id             String   @id @default(cuid())
+  score          Int
+  note           String?
+  location       String?
+  loggedAt       DateTime @default(now())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  patientId      String
+  patient        Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+}
+
+model PatientMessage {
+  id             String           @id @default(cuid())
+  body           String
+  direction      MessageDirection
+  readAt         DateTime?
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  patientId      String
+  patient        Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+}
+
+enum WaitlistStatus {
+  WAITING
+  OFFERED
+  BOOKED
+  DECLINED
+  EXPIRED
+}
+
+enum CheckInStatus {
+  WAITING
+  CALLED
+  IN_SESSION
+  DONE
+  LEFT
+}
+
+/// PROMs / scores cliniques (ODI, QuickDASH, NDI, LEFS, EVA…)
+model ClinicalScore {
+  id             String   @id @default(cuid())
+  instrument     String
+  score          Float
+  maxScore       Float
+  percent        Float?
+  answersJson    String?
+  note           String?
+  recordedAt     DateTime @default(now())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  patientId      String
+  patient        Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+}
+
+/// File d'attente intelligente — comble les annulations
+model WaitlistEntry {
+  id             String         @id @default(cuid())
+  preferredDays  String?
+  preferredSlots String?
+  motif          String?
+  priority       Int            @default(5)
+  status         WaitlistStatus @default(WAITING)
+  note           String?
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  patientId      String
+  patient        Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+/// Check-in salle d'attente digital
+model CheckIn {
+  id             String        @id @default(cuid())
+  status         CheckInStatus @default(WAITING)
+  checkedInAt    DateTime      @default(now())
+  calledAt       DateTime?
+  completedAt    DateTime?
+  appointmentId  String?
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  patientId      String
+  patient        Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+}

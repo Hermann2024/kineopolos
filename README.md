@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kinéopolos
 
-## Getting Started
+SaaS complète pour kinésithérapeutes : agenda, dossiers patients, bilans, schéma corporel, facturation Sesam-Vitale (parcours CNDA), exercices, consentements RGPD, statistiques et réservation en ligne.
 
-First, run the development server:
+**Éditeur :** [TECH-CONSULTING](https://tech-consult-ing.fr) — Alain Nana Tchoubo · SIRET 13110512400013 · Wattrelos
+
+## Démarrage
 
 ```bash
+npm install
+npx prisma db push
+npm run db:seed
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Ouvrir [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Comptes test
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Rôle | Identifiants |
+|------|----------------|
+| **Ton compte kiné** | `hermann@kineopolos.fr` / `Hermann2026!` |
+| Démo kiné | `demo@kineopolos.fr` / `demo1234` |
+| App patient | `lucas.bernard@email.fr` / PIN `1234` |
+| RDV public | `/rdv/cabinet-mouvement` |
 
-## Learn More
+## Modules
 
-To learn more about Next.js, take a look at the following resources:
+- Landing + tarifs SaaS (Solo / Cabinet / Centre)
+- Auth multi-tenant (cabinet + rôles)
+- Tableau de bord, agenda, patients, séances, body chart
+- Factures + **paiement Stripe** (réel ou simulation)
+- **Sesam-Vitale** FSE / NGAP / télétransmission simulée
+- **SMS & WhatsApp** (Twilio ou simulation) + rappels RDV
+- **App patient** : exercices, EVA, messagerie
+- Consentements, statistiques, réservation en ligne
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Config optionnelle (`.env`)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+STRIPE_SECRET_KEY=sk_test_...
+TWILIO_ACCOUNT_SID=...
+TWILIO_AUTH_TOKEN=...
+TWILIO_FROM_NUMBER=+33...
+TWILIO_WHATSAPP_FROM=whatsapp:+33...
+```
 
-## Deploy on Vercel
+## Stack
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js 16 · React 19 · Prisma · SQLite · Stripe · Tailwind CSS 4

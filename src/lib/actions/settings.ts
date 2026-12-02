@@ -27,7 +27,6 @@ export async function updateCabinetAction(formData: FormData) {
   });
   revalidatePath("/parametres");
   revalidatePath("/dashboard");
-  return { ok: true as const };
 }
 
 export async function updateProfileAction(formData: FormData) {

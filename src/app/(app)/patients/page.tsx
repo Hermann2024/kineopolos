@@ -70,40 +70,43 @@ export default async function PatientsPage({
           </div>
 
           <Panel className="hidden overflow-hidden !p-0 sm:block">
-            <table className="data-table min-w-[720px]">
+            <table className="data-table min-w-[640px]">
               <thead>
                 <tr>
                   <th>Patient</th>
                   <th>Contact</th>
                   <th>Médecin</th>
                   <th>Séances</th>
-                  <th />
                 </tr>
               </thead>
               <tbody>
                 {patients.map((p) => {
                   const initials =
                     `${p.firstName?.[0] || ""}${p.lastName?.[0] || ""}`.toUpperCase();
+                  const href = `/patients/${p.id}`;
                   return (
-                    <tr key={p.id}>
+                    <tr key={p.id} className="relative cursor-pointer">
                       <td>
-                        <div className="flex items-center gap-3">
+                        <Link
+                          href={href}
+                          className="absolute inset-0 z-[1]"
+                          aria-label={`${p.lastName} ${p.firstName}`}
+                        />
+                        <div className="relative z-[2] flex pointer-events-none items-center gap-3">
                           <span className="patient-row-avatar">{initials}</span>
                           <span className="font-semibold">
                             {p.lastName.toUpperCase()} {p.firstName}
                           </span>
                         </div>
                       </td>
-                      <td className="text-[var(--muted)]">{p.phone || p.email || "—"}</td>
-                      <td className="text-[var(--muted)]">{p.doctor || "—"}</td>
-                      <td>{p._count.sessions}</td>
-                      <td className="text-right">
-                        <Link
-                          href={`/patients/${p.id}`}
-                          className="text-link"
-                        >
-                          Ouvrir
-                        </Link>
+                      <td className="relative z-[2] pointer-events-none text-[var(--muted)]">
+                        {p.phone || p.email || "—"}
+                      </td>
+                      <td className="relative z-[2] pointer-events-none text-[var(--muted)]">
+                        {p.doctor || "—"}
+                      </td>
+                      <td className="relative z-[2] pointer-events-none">
+                        {p._count.sessions}
                       </td>
                     </tr>
                   );

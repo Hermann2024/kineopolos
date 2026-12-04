@@ -101,15 +101,12 @@ export default async function DashboardPage() {
               <Link
                 key={p.id}
                 href={`/patients/${p.id}`}
-                className="list-card flex items-center justify-between"
+                className="list-card block"
               >
-                <div>
-                  <p className="font-medium">
-                    {p.firstName} {p.lastName}
-                  </p>
-                  <p className="text-xs text-[var(--muted)]">{p.phone || p.email || "—"}</p>
-                </div>
-                <span className="text-link text-xs">Ouvrir</span>
+                <p className="font-medium">
+                  {p.firstName} {p.lastName}
+                </p>
+                <p className="text-xs text-[var(--muted)]">{p.phone || p.email || "—"}</p>
               </Link>
             ))}
           </div>

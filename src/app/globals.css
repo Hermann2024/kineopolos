@@ -1079,7 +1079,7 @@ input[type="checkbox"] {
 }
 
 .segment-control {
-  display: inline-flex;
+  /* Pas de display ici : laisser Tailwind (hidden/flex/inline-flex) piloter la visibilité */
   align-items: center;
   gap: 0.15rem;
   border-radius: 0.85rem;

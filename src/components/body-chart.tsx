@@ -109,7 +109,7 @@ export function BodyChartEditor({
       <input type="hidden" name="side" value={side} />
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="segment-control">
+        <div className="segment-control inline-flex">
           <button
             type="button"
             className={cn("segment-tab", side === "front" && "is-active")}

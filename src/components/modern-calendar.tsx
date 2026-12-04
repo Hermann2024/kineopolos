@@ -277,7 +277,7 @@ export function ModernCalendar({
             </button>
           </div>
 
-          <div className="segment-control sm:hidden">
+          <div className="segment-control inline-flex sm:hidden">
             {(
               [
                 { id: "day", label: "Jour", icon: CalendarDays },
@@ -305,7 +305,7 @@ export function ModernCalendar({
           {title}
         </h2>
 
-        <div className="segment-control hidden sm:flex">
+        <div className="segment-control hidden sm:!inline-flex">
           {(
             [
               { id: "day", label: "Jour", icon: CalendarDays },

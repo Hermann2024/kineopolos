@@ -168,7 +168,7 @@ export function ModernCalendar({
               setView("day");
             }}
             className={cn(
-              "sticky top-0 z-10 flex w-full flex-col items-center border-b border-[var(--line)] bg-white/95 px-1 py-2 backdrop-blur",
+              "sticky top-0 z-10 flex h-16 w-full flex-col items-center justify-center border-b border-[var(--line)] bg-white/95 px-1 backdrop-blur",
               today && "bg-[var(--brand-soft)]/85 cal-today-pulse",
             )}
           >
@@ -392,7 +392,7 @@ export function ModernCalendar({
       ) : (
         <div className="cal-grid-scroll flex max-h-[min(72vh,820px)] overflow-auto">
           <div className="sticky left-0 z-20 w-12 shrink-0 border-r border-[var(--line)] bg-white/98 sm:w-14">
-            <div className={view === "week" ? "h-[61px]" : "h-0"} />
+            <div className={view === "week" ? "h-16" : "h-0"} />
             <div className="relative" style={{ height: gridHeight }}>
               {HOURS.map((h) => (
                 <div
@@ -410,7 +410,9 @@ export function ModernCalendar({
             {view === "day" ? (
               <DayColumn day={anchor} compact />
             ) : (
-              weekDays.map((day) => <DayColumn key={day.toISOString()} day={day} />)
+              weekDays.map((day) => (
+                <DayColumn key={format(day, "yyyy-MM-dd")} day={day} />
+              ))
             )}
           </div>
         </div>

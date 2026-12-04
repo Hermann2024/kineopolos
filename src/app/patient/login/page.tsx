@@ -30,7 +30,7 @@ export default function PatientLoginPage() {
               defaultValue="lucas.bernard@email.fr"
             />
           </Field>
-          <Field label="Code d&apos;accès (PIN)">
+          <Field label="Code d'accès (PIN)">
             <Input name="pin" required defaultValue="1234" />
           </Field>
           <Button type="submit" className="w-full">

@@ -10,11 +10,22 @@ export default async function SeancesPage({
   searchParams: Promise<{ patientId?: string; protocol?: string }>;
 }) {
   const session = await requireSession();
-  const { patientId } = await searchParams;
+  const { patientId, protocol } = await searchParams;
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const defaultDate = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
   const [patients, recent] = await Promise.all([
     prisma.patient.findMany({
-      where: { organizationId: session.organizationId }, orderBy: { lastName: "asc" }, }), prisma.session.findMany({
-      where: { organizationId: session.organizationId }, include: { patient: true }, orderBy: { date: "desc" }, take: 8, }), ]);
+      where: { organizationId: session.organizationId },
+      orderBy: { lastName: "asc" },
+    }),
+    prisma.session.findMany({
+      where: { organizationId: session.organizationId },
+      include: { patient: true },
+      orderBy: { date: "desc" },
+      take: 8,
+    }),
+  ]);
 
   return (
     <div>
@@ -28,8 +39,12 @@ export default async function SeancesPage({
           <PanelTitle>Nouvelle note de séance</PanelTitle>
           <SmartSessionForm
             defaultPatientId={patientId}
+            defaultProtocolId={protocol}
+            defaultDate={defaultDate}
             patients={patients.map((p) => ({
-              id: p.id, label: `${p.lastName} ${p.firstName}`, }))}
+              id: p.id,
+              label: `${p.lastName} ${p.firstName}`,
+            }))}
           />
         </Panel>
 

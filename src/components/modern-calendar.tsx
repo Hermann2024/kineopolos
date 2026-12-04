@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import {
   addDays,
   addMonths,
@@ -81,12 +82,18 @@ export function ModernCalendar({
   initialView?: View;
   events: CalendarEvent[];
 }) {
+  const router = useRouter();
   const [anchor, setAnchor] = useState(() => startOfDay(parseLocalDate(initialDate)));
   const [view, setView] = useState<View>(initialView);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [localEvents, setLocalEvents] = useState(events);
   const [pending, startTransition] = useTransition();
   /** Evite mismatch SSR/client sur isToday() et la ligne « maintenant ». */
   const [now, setNow] = useState<Date | null>(null);
+
+  useEffect(() => {
+    setLocalEvents(events);
+  }, [events]);
 
   useEffect(() => {
     setNow(new Date());
@@ -107,7 +114,7 @@ export function ModernCalendar({
 
   const eventsByDay = useMemo(() => {
     const map = new Map<string, CalendarEvent[]>();
-    for (const e of events) {
+    for (const e of localEvents) {
       const key = format(parse(e.startAt), "yyyy-MM-dd");
       const list = map.get(key) || [];
       list.push(e);
@@ -117,9 +124,9 @@ export function ModernCalendar({
       list.sort((a, b) => +parse(a.startAt) - +parse(b.startAt));
     }
     return map;
-  }, [events]);
+  }, [localEvents]);
 
-  const selected = events.find((e) => e.id === selectedId) || null;
+  const selected = localEvents.find((e) => e.id === selectedId) || null;
 
   const title =
     view === "day"
@@ -135,8 +142,12 @@ export function ModernCalendar({
   }
 
   function setStatus(id: string, status: "CONFIRMED" | "COMPLETED" | "CANCELLED" | "NOSHOW") {
+    setLocalEvents((prev) =>
+      prev.map((e) => (e.id === id ? { ...e, status } : e)),
+    );
     startTransition(async () => {
       await updateAppointmentStatusAction(id, status);
+      router.refresh();
     });
   }
 
@@ -232,13 +243,13 @@ export function ModernCalendar({
                 }}
                 title={`${e.title} · ${format(start, "HH:mm")}–${format(end, "HH:mm")}`}
               >
-                <p className="truncate font-semibold leading-tight">{e.title}</p>
-                <p className="truncate opacity-90">
+                <span className="block truncate font-semibold leading-tight">{e.title}</span>
+                <span className="block truncate opacity-90">
                   {format(start, "HH:mm")}
                   {e.noshowRisk != null && (e.status === "SCHEDULED" || e.status === "CONFIRMED")
                     ? ` · ${e.noshowRisk}%`
                     : ""}
-                </p>
+                </span>
               </button>
             );
           })}
@@ -343,48 +354,49 @@ export function ModernCalendar({
               const inMonth = isSameMonth(day, anchor);
               const todayCell = now ? isSameDay(day, now) : false;
               return (
-                <button
+                <div
                   key={key}
-                  type="button"
-                  onClick={() => {
-                    setAnchor(day);
-                    setView("day");
-                  }}
                   className={cn(
                     "min-h-[88px] rounded-xl border border-transparent p-1.5 text-left transition hover:border-[var(--brand)] hover:bg-[var(--brand-soft)]/40 sm:min-h-[110px]",
                     inMonth ? "bg-[var(--mist)]/40" : "bg-transparent opacity-45",
                     todayCell && "border-[var(--brand)] bg-[var(--brand-soft)]/50",
                   )}
                 >
-                  <span
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAnchor(day);
+                      setView("day");
+                    }}
                     className={cn(
                       "mb-1 inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold",
                       todayCell && "bg-[var(--brand)] text-white",
                     )}
+                    aria-label={`Voir le ${format(day, "d MMMM", { locale: fr })}`}
                   >
                     {format(day, "d")}
-                  </span>
+                  </button>
                   <div className="space-y-0.5">
                     {dayEvents.slice(0, 3).map((e) => (
-                      <div
+                      <button
                         key={e.id}
-                        className="truncate rounded-md px-1 py-0.5 text-[10px] font-semibold text-white"
+                        type="button"
+                        className="block w-full truncate rounded-md px-1 py-0.5 text-left text-[10px] font-semibold text-white"
                         style={{ backgroundColor: e.color }}
-                        onClick={(ev) => {
-                          ev.stopPropagation();
-                          setSelectedId(e.id);
-                        }}
+                        onClick={() => setSelectedId(e.id)}
                       >
-                        {format(parse(e.startAt), "HH:mm")} {e.title.split(" ")[0]}
-                      </div>
+                        <span>
+                          {format(parse(e.startAt), "HH:mm")} {e.title.split(" ")[0]}
+                        </span>
+                      </button>
                     ))}
                     {dayEvents.length > 3 ? (
-                      <p className="text-[10px] font-medium text-[var(--muted)]">
+                      <span className="block text-[10px] font-medium text-[var(--muted)]">
                         +{dayEvents.length - 3}
-                      </p>
+                      </span>
                     ) : null}
                   </div>
-                </button>
+                </div>
               );
             })}
           </div>

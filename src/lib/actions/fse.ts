@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { NGAP_ACTS, actAmount, splitAmounts } from "@/lib/ngap";
 import { auditCnda } from "@/lib/cnda";
+import { toLocalDateInput } from "@/lib/utils";
 import type { FseMode } from "@prisma/client";
 
 function revalidateSesam() {
@@ -100,9 +101,7 @@ export async function readVitaleAction(formData: FormData) {
       patientId: patient.id,
       source,
       nir,
-      birthDate: patient.birthDate
-        ? patient.birthDate.toISOString().slice(0, 10)
-        : null,
+      birthDate: patient.birthDate ? toLocalDateInput(patient.birthDate) : null,
       quality: "Assuré",
       regime: "01",
       caisse: "751",
@@ -178,7 +177,7 @@ export async function createFseAction(formData: FormData) {
       ...act,
       quantity,
       amount: total,
-      dateSoins: careDate || new Date().toISOString().slice(0, 10),
+      dateSoins: careDate || toLocalDateInput(new Date()),
     },
   ]);
 

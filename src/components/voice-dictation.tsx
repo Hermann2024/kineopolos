@@ -23,7 +23,7 @@ export function VoiceDictation({
   onChange: (value: string) => void;
 }) {
   const [listening, setListening] = useState(false);
-  const [supported, setSupported] = useState(true);
+  const [supported, setSupported] = useState<boolean | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
 
   useEffect(() => {
@@ -34,6 +34,7 @@ export function VoiceDictation({
       setSupported(false);
       return;
     }
+    setSupported(true);
     const recognition = new SpeechRecognition() as SpeechRecognitionLike;
     recognition.lang = "fr-FR";
     recognition.continuous = true;
@@ -54,6 +55,10 @@ export function VoiceDictation({
     recognition.onend = () => setListening(false);
     recognitionRef.current = recognition;
   }, [onChange]);
+
+  if (supported === null) {
+    return <div className="h-10" aria-hidden />;
+  }
 
   if (!supported) {
     return (

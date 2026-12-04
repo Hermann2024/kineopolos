@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { Sparkles } from "lucide-react";
 import { CARE_PROTOCOLS, generateSessionDraft } from "@/lib/protocols";
 import { createSessionNoteAction } from "@/lib/actions/sessions";
@@ -18,15 +18,21 @@ function localDatetimeValue(d = new Date()) {
 export function SmartSessionForm({
   patients,
   defaultPatientId,
+  defaultProtocolId,
+  defaultDate,
 }: {
   patients: PatientOption[];
   defaultPatientId?: string;
+  defaultProtocolId?: string;
+  /** Valeur serveur stable pour éviter le mismatch d’hydratation */
+  defaultDate?: string;
 }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [patientId, setPatientId] = useState(defaultPatientId || "");
   const [motif, setMotif] = useState("");
-  const [protocolId, setProtocolId] = useState("");
+  const [protocolId, setProtocolId] = useState(defaultProtocolId || "");
+  const [sessionDate, setSessionDate] = useState(defaultDate || "");
   const [painScore, setPainScore] = useState("4");
   const [dictation, setDictation] = useState("");
   const [anamnese, setAnamnese] = useState("");
@@ -36,6 +42,19 @@ export function SmartSessionForm({
   const [evolution, setEvolution] = useState("");
   const [goals, setGoals] = useState("");
   const [nextSteps, setNextSteps] = useState("");
+
+  useEffect(() => {
+    if (!sessionDate) setSessionDate(localDatetimeValue());
+  }, [sessionDate]);
+
+  useEffect(() => {
+    if (!defaultProtocolId) return;
+    const p = CARE_PROTOCOLS.find((x) => x.id === defaultProtocolId);
+    if (p) {
+      setProtocolId(p.id);
+      setMotif((m) => m || p.title);
+    }
+  }, [defaultProtocolId]);
 
   const protocol = useMemo(
     () => CARE_PROTOCOLS.find((p) => p.id === protocolId),
@@ -102,7 +121,13 @@ export function SmartSessionForm({
         </Select>
       </Field>
       <Field label="Date">
-        <Input name="date" type="datetime-local" defaultValue={localDatetimeValue()} />
+        <Input
+          name="date"
+          type="datetime-local"
+          value={sessionDate}
+          onChange={(e) => setSessionDate(e.target.value)}
+          suppressHydrationWarning
+        />
       </Field>
       <Field label="Protocole métier (optionnel)">
         <Select

@@ -13,11 +13,23 @@ export function BookingQr({
   const path = slug.startsWith("/")
     ? slug
     : `${pathPrefix.replace(/\/$/, "")}/${slug}`;
-  const [url, setUrl] = useState(path);
+  const [url, setUrl] = useState<string | null>(null);
 
   useEffect(() => {
     setUrl(`${window.location.origin}${path}`);
   }, [path]);
+
+  if (!url) {
+    return (
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+        <div className="skeleton h-[180px] w-[180px] rounded-xl" />
+        <div className="text-sm">
+          <p className="font-semibold text-[var(--ink)]">QR code</p>
+          <p className="mt-1 break-all text-[var(--muted)]">{path}</p>
+        </div>
+      </div>
+    );
+  }
 
   const qr = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(url)}`;
 

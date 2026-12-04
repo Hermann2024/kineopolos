@@ -20,6 +20,11 @@ export default async function PublicBookingPage({
 
   const from = startOfDay(new Date());
   const to = addDays(from, 42);
+  const initialDate = [
+    from.getFullYear(),
+    String(from.getMonth() + 1).padStart(2, "0"),
+    String(from.getDate()).padStart(2, "0"),
+  ].join("-");
   const busy = await prisma.appointment.findMany({
     where: {
       organizationId: org.id,
@@ -70,7 +75,10 @@ export default async function PublicBookingPage({
               <Field label="Téléphone">
                 <Input name="phone" />
               </Field>
-              <BookingCalendar busySlots={busy.map((b) => b.startAt.toISOString())} />
+              <BookingCalendar
+                initialDate={initialDate}
+                busySlots={busy.map((b) => b.startAt.toISOString())}
+              />
               <div className="sm:col-span-2">
                 <Button type="submit" className="w-full">
                   Réserver ma séance

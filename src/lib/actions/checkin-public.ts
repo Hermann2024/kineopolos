@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { startOfDay, endOfDay } from "date-fns";
+import { toLocalDateInput } from "@/lib/utils";
 
 export async function publicCheckInAction(formData: FormData) {
   const slug = String(formData.get("slug") || "");
@@ -23,7 +24,7 @@ export async function publicCheckInAction(formData: FormData) {
   let patient =
     patients.find((p) => {
       if (birthDate && p.birthDate) {
-        return p.birthDate.toISOString().slice(0, 10) === birthDate;
+        return toLocalDateInput(p.birthDate) === birthDate;
       }
       if (phone && p.phone) {
         return p.phone.replace(/\s/g, "").endsWith(phone.replace(/\s/g, "").slice(-8));

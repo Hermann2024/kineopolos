@@ -195,7 +195,14 @@ export default async function SesamVitalePage() {
                   <Input
                     name="careDate"
                     type="date"
-                    defaultValue={new Date().toISOString().slice(0, 10)}
+                    defaultValue={(() => {
+                      const d = new Date();
+                      return [
+                        d.getFullYear(),
+                        String(d.getMonth() + 1).padStart(2, "0"),
+                        String(d.getDate()).padStart(2, "0"),
+                      ].join("-");
+                    })()}
                   />
                 </Field>
               </div>

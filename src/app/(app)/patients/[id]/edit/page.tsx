@@ -29,9 +29,32 @@ export default async function EditPatientPage({
         <PatientForm
           mode="edit"
           initial={{
-            id: patient.id, firstName: patient.firstName, lastName: patient.lastName, email: patient.email, phone: patient.phone, birthDate: patient.birthDate
-              ? patient.birthDate.toISOString().slice(0, 10)
-              : "", gender: patient.gender, address: patient.address, city: patient.city, postalCode: patient.postalCode, profession: patient.profession, doctor: patient.doctor, insurance: patient.insurance, notes: patient.notes, allergies: patient.allergies, history: patient.history, nir: patient.nir, portalPin: patient.portalPin, portalEnabled: patient.portalEnabled, }}
+            id: patient.id,
+            firstName: patient.firstName,
+            lastName: patient.lastName,
+            email: patient.email,
+            phone: patient.phone,
+            birthDate: patient.birthDate
+              ? [
+                  patient.birthDate.getFullYear(),
+                  String(patient.birthDate.getMonth() + 1).padStart(2, "0"),
+                  String(patient.birthDate.getDate()).padStart(2, "0"),
+                ].join("-")
+              : "",
+            gender: patient.gender,
+            address: patient.address,
+            city: patient.city,
+            postalCode: patient.postalCode,
+            profession: patient.profession,
+            doctor: patient.doctor,
+            insurance: patient.insurance,
+            notes: patient.notes,
+            allergies: patient.allergies,
+            history: patient.history,
+            nir: patient.nir,
+            portalPin: patient.portalPin,
+            portalEnabled: patient.portalEnabled,
+          }}
         />
       </Panel>
     </div>

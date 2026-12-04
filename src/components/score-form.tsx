@@ -55,13 +55,12 @@ export function ScoreForm({
 
       <p className="text-sm text-[var(--muted)]">{instrument.description}</p>
 
-      <div className="max-h-[420px] space-y-3 overflow-y-auto rounded-xl border border-[var(--line)] bg-white/60 p-4">
+      <div className="list-card max-h-[420px] space-y-3 overflow-y-auto">
         {instrument.questions.map((q) => (
           <div key={q.id}>
             <label className="mb-1 block text-sm font-medium">{q.label}</label>
-            <select
+            <Select
               name={`q_${q.id}`}
-              className="w-full rounded-lg border border-[var(--line)] px-3 py-2 text-sm"
               value={answers[q.id] ?? ""}
               onChange={(e) =>
                 setAnswers((prev) => ({
@@ -79,7 +78,7 @@ export function ScoreForm({
                   {o.value} — {o.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         ))}
       </div>
@@ -89,7 +88,7 @@ export function ScoreForm({
       </Field>
 
       {preview ? (
-        <div className="rounded-xl bg-[var(--brand-soft)] px-4 py-3 text-sm">
+        <div className="highlight-panel text-sm">
           Score live : <strong>{preview.score}</strong> / {preview.maxScore}
           {preview.percent != null ? ` (${preview.percent} %)` : ""} —{" "}
           {interpretScore(instrumentId, preview.score, preview.percent)}

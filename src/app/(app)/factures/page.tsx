@@ -32,9 +32,9 @@ export default async function FacturesPage({
         subtitle={`Notes d'honoraires · RPPS ${org.rpps || "—"} · Total encaissé ${formatCurrency(totalPaid)} · Stripe ${process.env.STRIPE_SECRET_KEY ? "actif" : "simulation"}`}
       />
       {paid ? (
-        <Panel className="mb-4 border-emerald-200 bg-emerald-50 text-sm text-emerald-800">
+        <div className="callout callout-success mb-4">
           Paiement enregistré{paid === "sim" ? " (simulation Stripe)" : " via Stripe"}.
-        </Panel>
+        </div>
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-5">

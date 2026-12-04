@@ -255,7 +255,7 @@ export function ModernCalendar({
             <button
               type="button"
               onClick={() => go(-1)}
-              className="rounded-xl border border-[var(--line)] bg-white p-2 hover:bg-[var(--mist)]"
+              className="toolbar-icon-btn"
               aria-label="Précédent"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -263,21 +263,21 @@ export function ModernCalendar({
             <button
               type="button"
               onClick={() => setAnchor(startOfDay(now || new Date()))}
-              className="rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm font-semibold hover:bg-[var(--mist)]"
+              className="chip"
             >
               Aujourd&apos;hui
             </button>
             <button
               type="button"
               onClick={() => go(1)}
-              className="rounded-xl border border-[var(--line)] bg-white p-2 hover:bg-[var(--mist)]"
+              className="toolbar-icon-btn"
               aria-label="Suivant"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="flex rounded-xl border border-[var(--line)] bg-[var(--mist)]/70 p-1 sm:hidden">
+          <div className="segment-control sm:hidden">
             {(
               [
                 { id: "day", label: "Jour", icon: CalendarDays },
@@ -291,12 +291,7 @@ export function ModernCalendar({
                   key={v.id}
                   type="button"
                   onClick={() => setView(v.id)}
-                  className={cn(
-                    "inline-flex items-center justify-center rounded-lg p-2 text-sm font-semibold transition",
-                    view === v.id
-                      ? "bg-white text-[var(--ink)] shadow-sm"
-                      : "text-[var(--muted)] hover:text-[var(--ink)]",
-                  )}
+                  className={cn("segment-tab !px-2", view === v.id && "is-active")}
                   aria-label={v.label}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -306,11 +301,11 @@ export function ModernCalendar({
           </div>
         </div>
 
-        <h2 className="min-w-0 font-[family-name:var(--font-display)] text-lg capitalize tracking-tight text-[var(--ink)] sm:flex-1 sm:text-xl">
+        <h2 className="panel-title min-w-0 capitalize sm:flex-1 sm:!text-xl">
           {title}
         </h2>
 
-        <div className="hidden rounded-xl border border-[var(--line)] bg-[var(--mist)]/70 p-1 sm:flex">
+        <div className="segment-control hidden sm:flex">
           {(
             [
               { id: "day", label: "Jour", icon: CalendarDays },
@@ -324,12 +319,7 @@ export function ModernCalendar({
                 key={v.id}
                 type="button"
                 onClick={() => setView(v.id)}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition",
-                  view === v.id
-                    ? "bg-white text-[var(--ink)] shadow-sm"
-                    : "text-[var(--muted)] hover:text-[var(--ink)]",
-                )}
+                className={cn("segment-tab", view === v.id && "is-active")}
               >
                 <Icon className="h-3.5 w-3.5" />
                 <span>{v.label}</span>
@@ -433,7 +423,7 @@ export function ModernCalendar({
               <p className="text-xs font-semibold uppercase tracking-wide text-[var(--brand)]">
                 {selected.type}
               </p>
-              <h3 className="mt-1 text-lg font-semibold">{selected.title}</h3>
+              <h3 className="panel-title mt-1">{selected.title}</h3>
               <p className="mt-1 text-sm text-[var(--muted)]">
                 {format(parse(selected.startAt), "EEEE d MMMM · HH:mm", { locale: fr })} –{" "}
                 {format(parse(selected.endAt), "HH:mm")}

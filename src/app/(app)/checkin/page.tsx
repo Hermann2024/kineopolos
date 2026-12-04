@@ -89,7 +89,7 @@ export default async function CheckinPage() {
           <PanelTitle>QR check-in</PanelTitle>
           <p className="mb-4 text-sm text-[var(--muted)]">
             Page publique :{" "}
-            <Link className="text-[var(--brand)] underline" href={`/salle/${org.slug}`}>
+            <Link className="text-link" href={`/salle/${org.slug}`}>
               /salle/{org.slug}
             </Link>
           </p>

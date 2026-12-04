@@ -1,6 +1,15 @@
 import { requirePatientSession } from "@/lib/patient-auth";
 import { prisma } from "@/lib/db";
-import { Badge, Button, Field, Input, Panel, Textarea } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  Field,
+  Input,
+  PageHeader,
+  Panel,
+  PanelTitle,
+  Textarea,
+} from "@/components/ui";
 import { logPainAction, patientSendMessageAction } from "@/lib/actions/patient-portal";
 import { formatDate, formatDateTime, formatTime } from "@/lib/utils";
 
@@ -37,18 +46,15 @@ export default async function PatientHomePage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-[family-name:var(--font-display)] text-3xl">
-          Bonjour {session.firstName}
-        </h1>
-        <p className="text-sm text-[var(--muted)]">
-          Votre espace de suivi avec {session.organizationName}
-          {latestPain != null ? ` · dernière EVA ${latestPain}/10` : ""}
-        </p>
-      </div>
+      <PageHeader
+        title={`Bonjour ${session.firstName}`}
+        subtitle={`Votre espace de suivi avec ${session.organizationName}${
+          latestPain != null ? ` · dernière EVA ${latestPain}/10` : ""
+        }`}
+      />
 
       <Panel>
-        <h2 className="mb-3 text-lg font-semibold">Prochains rendez-vous</h2>
+        <PanelTitle>Prochains rendez-vous</PanelTitle>
         <div className="space-y-2">
           {appointments.length === 0 ? (
             <p className="text-sm text-[var(--muted)]">Aucun RDV à venir.</p>
@@ -56,7 +62,7 @@ export default async function PatientHomePage() {
             appointments.map((a) => (
               <div
                 key={a.id}
-                className="flex items-center justify-between rounded-xl bg-[var(--mist)] px-3 py-2 text-sm"
+                className="list-card-sm flex items-center justify-between text-sm"
               >
                 <span>
                   {formatDate(a.startAt)} · {formatTime(a.startAt)} — {a.type}
@@ -69,13 +75,13 @@ export default async function PatientHomePage() {
       </Panel>
 
       <Panel>
-        <h2 className="mb-3 text-lg font-semibold">Mes exercices</h2>
+        <PanelTitle>Mes exercices</PanelTitle>
         <div className="space-y-3">
           {prescriptions.length === 0 ? (
             <p className="text-sm text-[var(--muted)]">Aucun programme prescrit.</p>
           ) : (
             prescriptions.map((p) => (
-              <div key={p.id} className="rounded-xl border border-[var(--line)] p-3">
+              <div key={p.id} className="list-card">
                 <p className="font-semibold">{p.exercise.title}</p>
                 <p className="text-sm text-[var(--muted)]">
                   {p.sets}×{p.reps} · {p.frequency}
@@ -84,7 +90,9 @@ export default async function PatientHomePage() {
                   <p className="mt-2 text-sm">{p.exercise.instructions}</p>
                 ) : null}
                 {p.notes ? (
-                  <p className="mt-1 text-xs text-[var(--brand-dark)]">Consignes : {p.notes}</p>
+                  <p className="mt-1 text-xs text-[var(--brand-dark)]">
+                    Consignes : {p.notes}
+                  </p>
                 ) : null}
               </div>
             ))
@@ -94,7 +102,7 @@ export default async function PatientHomePage() {
 
       <div className="grid gap-6 md:grid-cols-2">
         <Panel>
-          <h2 className="mb-3 text-lg font-semibold">Journal de douleur</h2>
+          <PanelTitle>Journal de douleur</PanelTitle>
           <form action={logPainAction} className="space-y-3">
             <Field label="EVA (0–10)">
               <Input name="score" type="number" min={0} max={10} required defaultValue={3} />
@@ -111,7 +119,10 @@ export default async function PatientHomePage() {
           </form>
           <div className="mt-4 space-y-2">
             {painLogs.map((log) => (
-              <div key={log.id} className="flex justify-between text-sm">
+              <div
+                key={log.id}
+                className="list-card-sm flex justify-between text-sm"
+              >
                 <span>
                   EVA {log.score}
                   {log.location ? ` · ${log.location}` : ""}
@@ -123,15 +134,13 @@ export default async function PatientHomePage() {
         </Panel>
 
         <Panel>
-          <h2 className="mb-3 text-lg font-semibold">Messagerie sécurisée</h2>
+          <PanelTitle>Messagerie sécurisée</PanelTitle>
           <div className="mb-3 max-h-56 space-y-2 overflow-y-auto">
             {messages.map((m) => (
               <div
                 key={m.id}
-                className={`rounded-xl px-3 py-2 text-sm ${
-                  m.direction === "INBOUND"
-                    ? "ml-6 bg-[var(--brand-soft)]"
-                    : "mr-6 bg-[var(--mist)]"
+                className={`chat-bubble ${
+                  m.direction === "INBOUND" ? "chat-bubble-in" : "chat-bubble-out"
                 }`}
               >
                 <p>{m.body}</p>

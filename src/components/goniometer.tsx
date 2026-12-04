@@ -91,7 +91,7 @@ export function Goniometer() {
       </div>
 
       {saved.length ? (
-        <div className="rounded-xl border border-[var(--line)] bg-white p-4">
+        <div className="list-card">
           <p className="mb-2 text-sm font-semibold">Mesures ROM</p>
           <div className="flex flex-wrap gap-2">
             {saved.map((a, i) => (

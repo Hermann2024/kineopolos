@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { registerAction } from "@/lib/actions/auth";
-import { Button, Field, Input, Panel } from "@/components/ui";
+import { Button, Field, Input, Panel, TextLink } from "@/components/ui";
 
 export default function RegisterPage() {
   return (
@@ -48,10 +48,7 @@ export default function RegisterPage() {
           </div>
         </form>
         <p className="mt-4 text-center text-sm text-[var(--muted)]">
-          Déjà inscrit ?{" "}
-          <Link href="/login" className="font-semibold text-[var(--brand)]">
-            Se connecter
-          </Link>
+          Déjà inscrit ? <TextLink href="/login">Se connecter</TextLink>
         </p>
       </Panel>
     </div>

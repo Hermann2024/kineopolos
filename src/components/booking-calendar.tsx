@@ -69,7 +69,7 @@ export function BookingCalendar({
         <div className="flex gap-1">
           <button
             type="button"
-            className="rounded-lg border border-[var(--line)] p-1.5 hover:bg-[var(--mist)]"
+            className="toolbar-icon-btn"
             onClick={() => setWeekAnchor((d) => addDays(d, -7))}
             aria-label="Semaine précédente"
           >
@@ -77,7 +77,7 @@ export function BookingCalendar({
           </button>
           <button
             type="button"
-            className="rounded-lg border border-[var(--line)] p-1.5 hover:bg-[var(--mist)]"
+            className="toolbar-icon-btn"
             onClick={() => setWeekAnchor((d) => addDays(d, 7))}
             aria-label="Semaine suivante"
           >

@@ -84,9 +84,7 @@ export function TeleconsultJoinClient({ room }: { room: string }) {
         ) : null}
       </div>
 
-      {error ? (
-        <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">{error}</p>
-      ) : null}
+      {error ? <div className="callout callout-warn mt-3">{error}</div> : null}
 
       <div className="mt-4 flex flex-wrap justify-center gap-2">
         {!joined ? (

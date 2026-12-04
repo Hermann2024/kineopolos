@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { updateProfileAction } from "@/lib/actions/settings";
-import { Button, Field, Input, Panel, PanelTitle } from "./ui";
+import { Badge, Button, Field, Input, Panel, PanelTitle } from "./ui";
 
 const COLORS = ["#0D7377", "#2A9D8F", "#E9B44C", "#E76F51", "#264653", "#457B9D"];
 
@@ -39,12 +39,8 @@ export function ProfileForm({
         </h2>
         <p className="mt-1 text-sm text-[var(--muted)]">{initial.email}</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
-          <span className="rounded-full bg-[var(--brand-soft)] px-3 py-1 text-xs font-semibold text-[var(--brand-dark)]">
-            {initial.role}
-          </span>
-          <span className="rounded-full bg-[var(--mist)] px-3 py-1 text-xs font-semibold">
-            Plan {initial.plan}
-          </span>
+          <Badge tone="brand">{initial.role}</Badge>
+          <Badge tone="neutral">Plan {initial.plan}</Badge>
         </div>
         <p className="mt-4 text-xs text-[var(--muted)]">{initial.organizationName}</p>
       </Panel>

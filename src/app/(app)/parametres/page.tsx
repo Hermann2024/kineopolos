@@ -131,7 +131,7 @@ export default async function ParametresPage() {
                 <p className="section-title mb-1">Page RDV</p>
                 <Link
                   href={`/rdv/${org.slug}`}
-                  className="font-semibold text-[var(--brand)] hover:underline"
+                  className="text-link"
                 >
                   /rdv/{org.slug}
                 </Link>
@@ -143,7 +143,7 @@ export default async function ParametresPage() {
                 <p className="section-title mb-1">App patient</p>
                 <Link
                   href="/patient/login"
-                  className="font-semibold text-[var(--brand)] hover:underline"
+                  className="text-link"
                 >
                   /patient/login
                 </Link>

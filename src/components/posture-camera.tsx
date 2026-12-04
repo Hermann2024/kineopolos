@@ -145,9 +145,9 @@ export function PostureCamera() {
           </>
         )}
       </div>
-      {error ? <p className="text-sm text-rose-600">{error}</p> : null}
+      {error ? <div className="callout callout-danger">{error}</div> : null}
       {tips.length ? (
-        <ul className="space-y-2 rounded-xl bg-[var(--mist)] p-4 text-sm">
+        <ul className="list-card space-y-2 text-sm">
           {tips.map((t) => (
             <li key={t}>• {t}</li>
           ))}

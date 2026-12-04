@@ -208,3 +208,69 @@ export function SecondaryLink({
     </Link>
   );
 }
+
+export function TextLink({
+  href,
+  children,
+  className,
+}: {
+  href: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <Link href={href} className={cn("text-link", className)}>
+      {children}
+    </Link>
+  );
+}
+
+export function Callout({
+  children,
+  tone = "info",
+  className,
+}: {
+  children: ReactNode;
+  tone?: "success" | "warn" | "danger" | "info";
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "callout",
+        tone === "success" && "callout-success",
+        tone === "warn" && "callout-warn",
+        tone === "danger" && "callout-danger",
+        tone === "info" && "callout-info",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function StatTile({
+  label,
+  value,
+  className,
+}: {
+  label: string;
+  value: ReactNode;
+  className?: string;
+}) {
+  const numeric = typeof value === "string" || typeof value === "number";
+  return (
+    <div className={cn("stat-tile", className)}>
+      <p className="section-title">{label}</p>
+      <div
+        className={cn(
+          "mt-2",
+          numeric && "font-[family-name:var(--font-display)] text-3xl tracking-tight",
+        )}
+      >
+        {value}
+      </div>
+    </div>
+  );
+}

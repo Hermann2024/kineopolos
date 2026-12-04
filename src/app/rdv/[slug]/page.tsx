@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { addDays, startOfDay } from "date-fns";
 import { prisma } from "@/lib/db";
-import { Button, Field, Input, Panel } from "@/components/ui";
+import { Button, Callout, Field, Input, Panel, TextLink } from "@/components/ui";
 import { bookPublicAppointmentAction } from "@/lib/actions/appointments";
 import { formatCurrency } from "@/lib/utils";
 import { BookingCalendar } from "@/components/booking-calendar";
@@ -38,16 +37,14 @@ export default async function PublicBookingPage({
   }
 
   return (
-    <div className="app-canvas min-h-screen px-4 py-10">
+    <div className="auth-canvas min-h-screen px-4 py-10">
       <div className="mx-auto max-w-xl">
-        <Link href="/" className="text-sm text-[var(--muted)]">
+        <TextLink href="/" className="text-sm">
           ← Kinéopolos
-        </Link>
+        </TextLink>
         <Panel className="mt-4">
-          <p className="text-sm font-semibold uppercase tracking-wide text-[var(--brand)]">
-            Réservation en ligne
-          </p>
-          <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl">
+          <p className="public-kicker">Réservation en ligne</p>
+          <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl tracking-tight">
             {org.name}
           </h1>
           <p className="mt-2 text-sm text-[var(--muted)]">
@@ -56,9 +53,9 @@ export default async function PublicBookingPage({
           </p>
 
           {ok ? (
-            <div className="mt-6 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            <Callout tone="success" className="mt-6">
               Votre rendez-vous est enregistré. Le cabinet vous confirmera le créneau.
-            </div>
+            </Callout>
           ) : (
             <form action={book} className="mt-6 grid gap-3 sm:grid-cols-2">
               <Field label="Prénom">

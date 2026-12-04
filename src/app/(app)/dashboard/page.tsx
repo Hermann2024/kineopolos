@@ -109,13 +109,13 @@ export default async function DashboardPage() {
                   </p>
                   <p className="text-xs text-[var(--muted)]">{p.phone || p.email || "—"}</p>
                 </div>
-                <span className="text-xs font-semibold text-[var(--brand)]">Ouvrir</span>
+                <span className="text-link text-xs">Ouvrir</span>
               </Link>
             ))}
           </div>
           <div className="list-card mt-5 text-sm">
             <p className="font-semibold">Lien de réservation</p>
-            <Link href={`/rdv/${org.slug}`} className="mt-1 block text-[var(--brand)]">
+            <Link href={`/rdv/${org.slug}`} className="text-link mt-1 block">
               /rdv/{org.slug}
             </Link>
           </div>

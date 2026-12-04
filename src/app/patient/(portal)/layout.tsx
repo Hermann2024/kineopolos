@@ -10,13 +10,13 @@ export default async function PatientPortalLayout({
   const session = await requirePatientSession();
 
   return (
-    <div className="app-canvas min-h-screen">
-      <header className="app-topbar sticky top-0 z-10 backdrop-blur-md">
+    <div className="auth-canvas min-h-screen">
+      <header className="app-topbar sticky top-0 z-10 border-b border-[var(--line)] backdrop-blur-md">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
           <div>
             <Link
               href="/patient"
-              className="font-[family-name:var(--font-display)] text-xl tracking-tight"
+              className="font-[family-name:var(--font-display)] text-xl tracking-tight text-[var(--ink)]"
             >
               Kiné<span className="text-[var(--brand)]">opolos</span>
             </Link>
@@ -25,7 +25,10 @@ export default async function PatientPortalLayout({
             </p>
           </div>
           <form action={patientLogoutAction}>
-            <button type="submit" className="text-sm font-semibold text-[var(--muted)]">
+            <button
+              type="submit"
+              className="rounded-xl border border-[var(--line)] bg-white px-3 py-1.5 text-sm font-semibold text-[var(--muted)] transition hover:bg-[var(--mist)] hover:text-[var(--ink)]"
+            >
               Déconnexion
             </button>
           </form>

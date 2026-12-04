@@ -1018,3 +1018,223 @@ input[type="range"],
 input[type="checkbox"] {
   accent-color: var(--brand);
 }
+
+/* —— Tokens UI modernes (callouts, segments, chat…) —— */
+.callout {
+  border-radius: 1rem;
+  border: 1px solid var(--line);
+  padding: 0.95rem 1.1rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.callout-success {
+  border-color: color-mix(in srgb, #10b981 35%, var(--line));
+  background: linear-gradient(165deg, #ecfdf5, #f0fdf4);
+  color: #065f46;
+}
+
+.callout-warn {
+  border-color: color-mix(in srgb, #f59e0b 40%, var(--line));
+  background: linear-gradient(165deg, #fffbeb, var(--sand));
+  color: #92400e;
+}
+
+.callout-danger {
+  border-color: color-mix(in srgb, #f43f5e 35%, var(--line));
+  background: linear-gradient(165deg, #fff1f2, #fef2f2);
+  color: #9f1239;
+}
+
+.callout-info {
+  border-color: color-mix(in srgb, var(--brand) 30%, var(--line));
+  background: linear-gradient(165deg, var(--brand-soft), #fff);
+  color: var(--brand-dark);
+}
+
+.list-card-sm {
+  border-radius: 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--line) 85%, white);
+  background: linear-gradient(165deg, #fff, var(--surface-2));
+  padding: 0.7rem 0.85rem;
+  box-shadow: var(--shadow-inset);
+  transition: border-color 0.18s ease;
+}
+
+.list-card-sm:hover {
+  border-color: color-mix(in srgb, var(--brand) 28%, var(--line));
+}
+
+.text-link {
+  font-weight: 650;
+  color: var(--brand);
+  text-decoration: none;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.text-link:hover {
+  color: var(--brand-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.segment-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--mist) 70%, white);
+  padding: 0.2rem;
+}
+
+.segment-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border-radius: 0.65rem;
+  border: 0;
+  background: transparent;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.segment-tab:hover {
+  color: var(--ink);
+}
+
+.segment-tab.is-active {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.toolbar-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.85rem;
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 0.5rem;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.toolbar-icon-btn:hover {
+  background: var(--mist);
+  border-color: color-mix(in srgb, var(--brand) 30%, var(--line));
+}
+
+.chip,
+.chip-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.chip-filter:hover {
+  border-color: color-mix(in srgb, var(--brand) 35%, var(--line));
+  background: var(--mist);
+}
+
+.chip-filter.is-active {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+
+.chat-bubble {
+  border-radius: 1rem;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  max-width: 92%;
+}
+
+.chat-bubble-in {
+  margin-left: auto;
+  background: var(--brand-soft);
+  color: var(--ink);
+}
+
+.chat-bubble-out {
+  margin-right: auto;
+  background: var(--mist);
+  color: var(--ink);
+}
+
+.highlight-panel {
+  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--brand) 22%, var(--line));
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--brand-soft) 80%, white),
+    #fff
+  );
+  padding: 1rem 1.1rem;
+}
+
+.skeleton {
+  border-radius: 0.65rem;
+  background: linear-gradient(
+    90deg,
+    var(--mist) 0%,
+    color-mix(in srgb, var(--mist) 40%, white) 50%,
+    var(--mist) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-card {
+  border-radius: 1.2rem;
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.public-kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.auth-header {
+  margin-bottom: 1.25rem;
+}
+
+.auth-header .auth-accent {
+  margin: 0.85rem 0 0.65rem;
+  height: 0.25rem;
+  width: 2.5rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brand), var(--accent));
+}

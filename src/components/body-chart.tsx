@@ -109,23 +109,17 @@ export function BodyChartEditor({
       <input type="hidden" name="side" value={side} />
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex rounded-xl border border-[var(--line)] bg-[var(--mist)]/50 p-1">
+        <div className="segment-control">
           <button
             type="button"
-            className={cn(
-              "rounded-lg px-3 py-1.5 text-sm font-semibold",
-              side === "front" ? "bg-white shadow-sm" : "text-[var(--muted)]",
-            )}
+            className={cn("segment-tab", side === "front" && "is-active")}
             onClick={() => setSide("front")}
           >
             Face
           </button>
           <button
             type="button"
-            className={cn(
-              "rounded-lg px-3 py-1.5 text-sm font-semibold",
-              side === "back" ? "bg-white shadow-sm" : "text-[var(--muted)]",
-            )}
+            className={cn("segment-tab", side === "back" && "is-active")}
             onClick={() => setSide("back")}
           >
             Dos

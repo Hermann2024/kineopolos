@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useParams } from "next/navigation";
 import { publicCheckInAction } from "@/lib/actions/checkin-public";
-import { Button, Field, Input, Panel } from "@/components/ui";
+import { Button, Callout, Field, Input, Panel } from "@/components/ui";
 
 export default function SalleCheckInPage() {
   const params = useParams<{ slug: string }>();
@@ -13,12 +13,10 @@ export default function SalleCheckInPage() {
   const [pending, start] = useTransition();
 
   return (
-    <div className="app-canvas flex min-h-screen items-center justify-center px-4 py-10">
+    <div className="auth-canvas flex min-h-screen items-center justify-center px-4 py-10">
       <Panel className="w-full max-w-md">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--brand)]">
-          Check-in
-        </p>
-        <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl">
+        <p className="public-kicker">Check-in</p>
+        <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl tracking-tight">
           Salle d’attente
         </h1>
         <p className="mt-2 text-sm text-[var(--muted)]">
@@ -55,14 +53,14 @@ export default function SalleCheckInPage() {
         </form>
 
         {message ? (
-          <p className="mt-4 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+          <Callout tone="success" className="mt-4">
             {message}
-          </p>
+          </Callout>
         ) : null}
         {error ? (
-          <p className="mt-4 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          <Callout tone="danger" className="mt-4">
             {error}
-          </p>
+          </Callout>
         ) : null}
       </Panel>
     </div>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { loginAction } from "@/lib/actions/auth";
-import { Button, Field, Input, Panel } from "@/components/ui";
+import { Button, Field, Input, Panel, TextLink } from "@/components/ui";
 
 export default function LoginPage() {
   return (
@@ -31,10 +31,7 @@ export default function LoginPage() {
           </Button>
         </form>
         <p className="mt-4 text-center text-sm text-[var(--muted)]">
-          Pas encore de compte ?{" "}
-          <Link href="/register" className="font-semibold text-[var(--brand)]">
-            Créer un cabinet
-          </Link>
+          Pas encore de compte ? <TextLink href="/register">Créer un cabinet</TextLink>
         </p>
       </Panel>
     </div>

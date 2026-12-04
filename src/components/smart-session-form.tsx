@@ -142,7 +142,7 @@ export function SmartSessionForm({
         </Field>
       </div>
 
-      <div className="sm:col-span-2 rounded-xl border border-[var(--brand)]/30 bg-[var(--brand-soft)]/40 p-4">
+      <div className="highlight-panel sm:col-span-2">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-semibold text-[var(--brand-dark)]">
             Assistant clinique (IA locale + dictée)

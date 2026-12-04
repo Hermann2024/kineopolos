@@ -109,7 +109,7 @@ export default async function MessagesPage() {
             <PanelTitle>Inbox app patient</PanelTitle>
             <div className="mb-4 max-h-64 space-y-2 overflow-y-auto">
               {inbox.map((msg) => (
-                <div key={msg.id} className="rounded-lg bg-[var(--mist)] px-3 py-2 text-sm">
+                <div key={msg.id} className="list-card-sm text-sm">
                   <p className="font-medium">
                     {msg.direction === "INBOUND" ? "←" : "→"} {msg.patient.firstName}{" "}
                     {msg.patient.lastName}

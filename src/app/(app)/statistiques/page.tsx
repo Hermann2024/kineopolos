@@ -101,7 +101,7 @@ export default async function StatistiquesPage() {
             motifs.map((m) => (
               <div
                 key={m.motif}
-                className="flex items-center justify-between rounded-xl border border-[var(--line)] px-3 py-2 text-sm"
+                className="list-card-sm flex items-center justify-between text-sm"
               >
                 <span>{m.motif}</span>
                 <span className="font-semibold">{m._count}</span>

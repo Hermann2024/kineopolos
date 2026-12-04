@@ -75,10 +75,7 @@ export default async function AgendaPage({
 
       <div className="mb-4 flex flex-wrap gap-2">
         {practitioners.map((p) => (
-          <span
-            key={p.id}
-            className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white px-3 py-1 text-xs font-semibold"
-          >
+          <span key={p.id} className="chip">
             <span
               className="h-2.5 w-2.5 rounded-full"
               style={{ backgroundColor: p.color }}

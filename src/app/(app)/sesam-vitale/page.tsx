@@ -3,7 +3,17 @@ import { prisma } from "@/lib/db";
 import { NGAP_ACTS } from "@/lib/ngap";
 import { evaluateCndaChecklist } from "@/lib/cnda";
 import {
-  Badge, Button, Field, Input, PageHeader, Panel, Select, PanelTitle } from "@/components/ui";
+  Badge,
+  Button,
+  Callout,
+  Field,
+  Input,
+  PageHeader,
+  Panel,
+  PanelTitle,
+  Select,
+  StatTile,
+} from "@/components/ui";
 import {
   addFseToLotAction, attachScorAction, connectCpsAction, createFseAction, disconnectCpsAction, markFsePaidAmoAction, readVitaleAction, sendScorAction, signFseAction, transmitLotAction, updateCndaIdentityAction,
 } from "@/lib/actions/fse";
@@ -38,16 +48,14 @@ export default async function SesamVitalePage() {
         subtitle={`v${org.softwareVersion} · ${org.cndaMaturity} · moteur ${org.facturationEngine} · réseau distant ${org.reseauDistant ? "oui" : "non"}`}
       />
 
-      <Panel className="mb-6 border-amber-300/60 bg-[var(--sand)]">
-        <p className="text-sm">
-          Éditeur : <strong>{EDITOR.brand}</strong> ({EDITOR.siret}) —{" "}
-          <a href={EDITOR.website} className="text-[var(--brand)] underline" target="_blank" rel="noreferrer">
-            tech-consult-ing.fr
-          </a>
-          . Flux CNDA (CPS → Vitale/ADR → FSE → lot → NOEMIE → SCOR). Sans moteur DI
-          agréé, CPS/Vitale/télétransmission restent en simulation.
-        </p>
-      </Panel>
+      <Callout tone="warn" className="mb-6">
+        Éditeur : <strong>{EDITOR.brand}</strong> ({EDITOR.siret}) —{" "}
+        <a href={EDITOR.website} className="text-link" target="_blank" rel="noreferrer">
+          tech-consult-ing.fr
+        </a>
+        . Flux CNDA (CPS → Vitale/ADR → FSE → lot → NOEMIE → SCOR). Sans moteur DI
+        agréé, CPS/Vitale/télétransmission restent en simulation.
+      </Callout>
 
       <Panel className="mb-6">
         <PanelTitle>Démarches CNDA — TECH-CONSULTING</PanelTitle>
@@ -61,7 +69,7 @@ export default async function SesamVitalePage() {
                 <p className="font-semibold">{item.title}</p>
                 <p className="text-[var(--muted)]">{item.detail}</p>
                 {"url" in item && item.url ? (
-                  <a href={item.url} className="text-[var(--brand)] underline" target="_blank" rel="noreferrer">
+                  <a href={item.url} className="text-link" target="_blank" rel="noreferrer">
                     Ouvrir le portail CNDA
                   </a>
                 ) : null}
@@ -72,34 +80,22 @@ export default async function SesamVitalePage() {
       </Panel>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Panel>
-          <p className="text-sm text-[var(--muted)]">Checklist CNDA</p>
-          <p className="mt-1 font-[family-name:var(--font-display)] text-3xl">
-            {checklistOk}/{checklist.length}
-          </p>
-        </Panel>
-        <Panel>
-          <p className="text-sm text-[var(--muted)]">CPS</p>
-          <p className="mt-1 text-lg font-semibold">
-            {cps ? (
+        <StatTile label="Checklist CNDA" value={`${checklistOk}/${checklist.length}`} />
+        <StatTile
+          label="CPS"
+          value={
+            cps ? (
               <Badge tone="success">Connectée · {cps.serial}</Badge>
             ) : (
               <Badge tone="warn">Non connectée</Badge>
-            )}
-          </p>
-        </Panel>
-        <Panel>
-          <p className="text-sm text-[var(--muted)]">FSE</p>
-          <p className="mt-1 font-[family-name:var(--font-display)] text-3xl">
-            {fses.length}
-          </p>
-        </Panel>
-        <Panel>
-          <p className="text-sm text-[var(--muted)]">Lots ouverts</p>
-          <p className="mt-1 font-[family-name:var(--font-display)] text-3xl">
-            {lots.filter((l) => l.status === "OPEN").length}
-          </p>
-        </Panel>
+            )
+          }
+        />
+        <StatTile label="FSE" value={fses.length} />
+        <StatTile
+          label="Lots ouverts"
+          value={lots.filter((l) => l.status === "OPEN").length}
+        />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-3">
@@ -159,7 +155,7 @@ export default async function SesamVitalePage() {
             </form>
             <div className="mt-4 space-y-2">
               {readings.slice(0, 3).map((r) => (
-                <div key={r.id} className="rounded-lg bg-[var(--mist)] px-3 py-2 text-xs">
+                <div key={r.id} className="list-card-sm text-xs">
                   {r.patient.lastName} · {r.source} · NIR {r.nir} ·{" "}
                   {r.droitsOuverts ? "droits OK" : "fermés"}
                 </div>
@@ -330,7 +326,7 @@ export default async function SesamVitalePage() {
                 <p className="text-sm text-[var(--muted)]">Aucun retour.</p>
               ) : (
                 noemie.map((n) => (
-                  <div key={n.id} className="rounded-lg bg-[var(--mist)] px-3 py-2 text-xs">
+                  <div key={n.id} className="list-card-sm text-xs">
                     <strong>{n.code}</strong> {n.label}
                     {n.fse ? ` · ${n.fse.number}` : ""} — {n.detail}
                   </div>
@@ -366,7 +362,7 @@ export default async function SesamVitalePage() {
               {scor.map((s) => (
                 <div
                   key={s.id}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-[var(--line)] px-3 py-2 text-xs"
+                  className="list-card-sm flex items-center justify-between gap-2 text-xs"
                 >
                   <span>
                     {s.type} · {s.fileName}

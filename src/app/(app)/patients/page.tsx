@@ -100,7 +100,7 @@ export default async function PatientsPage({
                       <td className="text-right">
                         <Link
                           href={`/patients/${p.id}`}
-                          className="font-semibold text-[var(--brand)] hover:underline"
+                          className="text-link"
                         >
                           Ouvrir
                         </Link>

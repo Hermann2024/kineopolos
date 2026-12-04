@@ -47,17 +47,6 @@ export function BookingCalendar({
   const [date, setDate] = useState(initialDate || "");
   const [time, setTime] = useState("09:00");
 
-  useEffect(() => {
-    const today = startOfDay(
-      initialDate && /^\d{4}-\d{2}-\d{2}$/.test(initialDate)
-        ? parseISO(`${initialDate}T12:00:00`)
-        : new Date(),
-    );
-    setWeekAnchor(startOfWeek(today, { weekStartsOn: 1 }));
-    setDate((prev) => prev || format(today, "yyyy-MM-dd"));
-    setReady(true);
-  }, [initialDate]);
-
   const today = useMemo(() => {
     if (initialDate && /^\d{4}-\d{2}-\d{2}$/.test(initialDate)) {
       return startOfDay(parseISO(`${initialDate}T12:00:00`));
@@ -79,6 +68,20 @@ export function BookingCalendar({
     return set;
   }, [busySlots]);
 
+  useEffect(() => {
+    const day = today;
+    const dayKey = format(day, "yyyy-MM-dd");
+    setWeekAnchor(startOfWeek(day, { weekStartsOn: 1 }));
+    setDate((prev) => prev || dayKey);
+    setReady(true);
+  }, [today]);
+
+  useEffect(() => {
+    if (!date) return;
+    const taken = (slot: string) => busySet.has(`${date}|${slot}`);
+    setTime((prev) => (prev && !taken(prev) ? prev : SLOTS.find((s) => !taken(s)) || prev));
+  }, [date, busySet]);
+
   if (!ready || !weekAnchor) {
     return (
       <div className="sm:col-span-2">
@@ -90,12 +93,12 @@ export function BookingCalendar({
   }
 
   return (
-    <div className="space-y-4 sm:col-span-2">
+    <div className="booking-picker sm:col-span-2">
       <input type="hidden" name="date" value={date} />
       <input type="hidden" name="time" value={time} />
 
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-semibold">Choisir un créneau</p>
+      <div className="booking-picker-head">
+        <p className="booking-picker-label">Choisir un créneau</p>
         <div className="flex gap-1">
           <button
             type="button"
@@ -116,7 +119,7 @@ export function BookingCalendar({
         </div>
       </div>
 
-      <div className="grid grid-cols-7 gap-1.5">
+      <div className="booking-days">
         {days.map((day) => {
           const key = format(day, "yyyy-MM-dd");
           const past = isBefore(day, today);
@@ -128,24 +131,21 @@ export function BookingCalendar({
               disabled={past}
               onClick={() => setDate(key)}
               className={cn(
-                "rounded-xl px-1 py-2 text-center transition",
-                past && "cursor-not-allowed opacity-35",
-                selected
-                  ? "bg-[var(--brand)] text-white shadow-sm"
-                  : "bg-[var(--mist)] hover:bg-[var(--brand-soft)]",
-                isSameDay(day, today) && !selected && "ring-1 ring-[var(--brand)]",
+                "booking-day",
+                selected && "is-selected",
+                isSameDay(day, today) && "is-today",
               )}
             >
-              <span className="block text-[10px] font-semibold uppercase opacity-80">
+              <span className="booking-day-dow">
                 {format(day, "EEE", { locale: fr })}
               </span>
-              <span className="mt-0.5 block text-sm font-bold">{format(day, "d")}</span>
+              <span className="booking-day-num">{format(day, "d")}</span>
             </button>
           );
         })}
       </div>
 
-      <div className="grid grid-cols-4 gap-2 sm:grid-cols-4">
+      <div className="booking-slots">
         {SLOTS.map((slot) => {
           const taken = busySet.has(`${date}|${slot}`);
           const selected = time === slot;
@@ -155,15 +155,7 @@ export function BookingCalendar({
               type="button"
               disabled={taken}
               onClick={() => setTime(slot)}
-              className={cn(
-                "rounded-xl border px-2 py-2 text-sm font-semibold transition",
-                taken &&
-                  "cursor-not-allowed border-transparent bg-slate-100 text-slate-400 line-through",
-                !taken && selected && "border-[var(--brand)] bg-[var(--brand)] text-white",
-                !taken &&
-                  !selected &&
-                  "border-[var(--line)] bg-white hover:border-[var(--brand)] hover:bg-[var(--brand-soft)]",
-              )}
+              className={cn("booking-slot", selected && !taken && "is-selected")}
             >
               {slot}
             </button>
@@ -171,7 +163,7 @@ export function BookingCalendar({
         })}
       </div>
 
-      <p className="text-xs text-[var(--muted)]">
+      <p className="booking-selection">
         Sélection :{" "}
         <strong>
           {format(parseISO(`${date}T12:00:00`), "EEEE d MMMM", { locale: fr })} à {time}

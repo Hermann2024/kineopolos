@@ -110,11 +110,12 @@ export default async function DashboardPage() {
               </Link>
             ))}
           </div>
-          <div className="list-card mt-5 text-sm">
-            <p className="font-semibold">Lien de réservation</p>
-            <Link href={`/rdv/${org.slug}`} className="text-link mt-1 block">
+          <div className="public-link-tile mt-5">
+            <p className="public-link-tile-label">Lien de réservation</p>
+            <Link href={`/rdv/${org.slug}`} className="public-link-tile-path">
               /rdv/{org.slug}
             </Link>
+            <p className="public-link-tile-hint">Page publique de prise de rendez-vous.</p>
           </div>
         </Panel>
       </div>

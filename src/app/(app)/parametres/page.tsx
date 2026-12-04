@@ -127,26 +127,31 @@ export default async function ParametresPage() {
               </span>
             </PanelTitle>
             <div className="space-y-3">
-              <div className="list-card text-sm">
-                <p className="section-title mb-1">Page RDV</p>
-                <Link
-                  href={`/rdv/${org.slug}`}
-                  className="text-link"
-                >
+              <div className="public-link-tile">
+                <p className="public-link-tile-label">Page RDV</p>
+                <Link href={`/rdv/${org.slug}`} className="public-link-tile-path">
                   /rdv/{org.slug}
                 </Link>
+                <p className="public-link-tile-hint">
+                  Lien de réservation à partager aux patients.
+                </p>
+              </div>
+              <div className="public-link-tile">
+                <p className="public-link-tile-label">Salle d’attente</p>
+                <Link href={`/salle/${org.slug}`} className="public-link-tile-path">
+                  /salle/{org.slug}
+                </Link>
+                <p className="public-link-tile-hint">Check-in à l’arrivée au cabinet.</p>
               </div>
               <div className="list-card">
                 <BookingQr slug={org.slug} />
               </div>
-              <div className="list-card text-sm">
-                <p className="section-title mb-1">App patient</p>
-                <Link
-                  href="/patient/login"
-                  className="text-link"
-                >
+              <div className="public-link-tile">
+                <p className="public-link-tile-label">App patient</p>
+                <Link href="/patient/login" className="public-link-tile-path">
                   /patient/login
                 </Link>
+                <p className="public-link-tile-hint">Espace suivi patient (email + PIN).</p>
               </div>
             </div>
           </Panel>

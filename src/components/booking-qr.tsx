@@ -22,10 +22,12 @@ export function BookingQr({
   if (!url) {
     return (
       <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-        <div className="skeleton h-[180px] w-[180px] rounded-xl" />
-        <div className="text-sm">
-          <p className="font-semibold text-[var(--ink)]">QR code</p>
-          <p className="mt-1 break-all text-[var(--muted)]">{path}</p>
+        <div className="skeleton h-[148px] w-[148px] rounded-xl" />
+        <div>
+          <p className="public-link-tile-label">QR code</p>
+          <p className="mt-1 break-all font-mono text-sm font-semibold text-[var(--ink)]">
+            {path}
+          </p>
         </div>
       </div>
     );
@@ -34,20 +36,22 @@ export function BookingQr({
   const qr = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(url)}`;
 
   return (
-    <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+    <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={qr}
         alt={`QR ${path}`}
-        width={180}
-        height={180}
-        className="rounded-xl border border-[var(--line)] bg-white p-2 shadow-[var(--shadow-sm)]"
+        width={148}
+        height={148}
+        className="rounded-2xl border border-[var(--line)] bg-white p-2.5 shadow-[var(--shadow-sm)]"
       />
-      <div className="text-sm">
-        <p className="font-semibold text-[var(--ink)]">QR code</p>
-        <p className="mt-1 break-all text-[var(--muted)]">{url}</p>
-        <p className="mt-2 text-xs text-[var(--muted)]">
-          À afficher en salle d’attente.
+      <div>
+        <p className="public-link-tile-label">QR code RDV</p>
+        <p className="mt-1 break-all font-mono text-sm font-semibold text-[var(--ink)]">
+          {url}
+        </p>
+        <p className="public-link-tile-hint mt-2">
+          À afficher en salle d’attente ou à envoyer au patient.
         </p>
       </div>
     </div>

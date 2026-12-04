@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { addDays, startOfDay } from "date-fns";
 import { prisma } from "@/lib/db";
-import { Button, Callout, Field, Input, Panel, TextLink } from "@/components/ui";
+import { Button, Callout, Field, Input } from "@/components/ui";
 import { bookPublicAppointmentAction } from "@/lib/actions/appointments";
 import { formatCurrency } from "@/lib/utils";
 import { BookingCalendar } from "@/components/booking-calendar";
@@ -41,52 +42,71 @@ export default async function PublicBookingPage({
     redirect(`/rdv/${slug}?ok=1`);
   }
 
-  return (
-    <div className="auth-canvas min-h-screen px-4 py-10">
-      <div className="mx-auto max-w-xl">
-        <TextLink href="/" className="text-sm">
-          ← Kinéopolos
-        </TextLink>
-        <Panel className="mt-4">
-          <p className="public-kicker">Réservation en ligne</p>
-          <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl tracking-tight">
-            {org.name}
-          </h1>
-          <p className="mt-2 text-sm text-[var(--muted)]">
-            Séance de {org.sessionDuration} min · {formatCurrency(org.sessionPrice)}
-            {org.city ? ` · ${org.city}` : ""}
-          </p>
+  const meta = [
+    `${org.sessionDuration} min`,
+    formatCurrency(org.sessionPrice),
+    org.city || null,
+  ].filter(Boolean) as string[];
 
+  return (
+    <div className="public-shell">
+      <div className="public-stage public-stage-wide">
+        <div className="public-topbar">
+          <Link href="/" className="public-brand-mark">
+            Kiné<span>opolos</span>
+          </Link>
+        </div>
+
+        <header className="public-hero">
+          <p className="public-kicker">Réservation en ligne</p>
+          <h1 className="public-hero-title">{org.name}</h1>
+          <p className="public-hero-lead">
+            Choisissez un créneau disponible. Le cabinet confirmera votre rendez-vous.
+          </p>
+          {meta.length ? (
+            <p className="public-meta">
+              {meta.map((item) => (
+                <span key={item}>{item}</span>
+              ))}
+            </p>
+          ) : null}
+        </header>
+
+        <div className="public-card">
           {ok ? (
-            <Callout tone="success" className="mt-6">
+            <Callout tone="success">
               Votre rendez-vous est enregistré. Le cabinet vous confirmera le créneau.
             </Callout>
           ) : (
-            <form action={book} className="mt-6 grid gap-3 sm:grid-cols-2">
-              <Field label="Prénom">
-                <Input name="firstName" required />
-              </Field>
-              <Field label="Nom">
-                <Input name="lastName" required />
-              </Field>
-              <Field label="Email">
-                <Input name="email" type="email" />
-              </Field>
-              <Field label="Téléphone">
-                <Input name="phone" />
-              </Field>
-              <BookingCalendar
-                initialDate={initialDate}
-                busySlots={busy.map((b) => b.startAt.toISOString())}
-              />
-              <div className="sm:col-span-2">
-                <Button type="submit" className="w-full">
-                  Réserver ma séance
-                </Button>
-              </div>
-            </form>
+            <>
+              <h2 className="public-card-title">Vos informations</h2>
+              <p className="public-card-sub">Puis sélectionnez le jour et l’heure.</p>
+              <form action={book} className="mt-5 grid gap-3 sm:grid-cols-2">
+                <Field label="Prénom">
+                  <Input name="firstName" required autoComplete="given-name" />
+                </Field>
+                <Field label="Nom">
+                  <Input name="lastName" required autoComplete="family-name" />
+                </Field>
+                <Field label="Email">
+                  <Input name="email" type="email" autoComplete="email" />
+                </Field>
+                <Field label="Téléphone">
+                  <Input name="phone" type="tel" autoComplete="tel" />
+                </Field>
+                <BookingCalendar
+                  initialDate={initialDate}
+                  busySlots={busy.map((b) => b.startAt.toISOString())}
+                />
+                <div className="sm:col-span-2">
+                  <Button type="submit" className="w-full">
+                    Réserver ma séance
+                  </Button>
+                </div>
+              </form>
+            </>
           )}
-        </Panel>
+        </div>
       </div>
     </div>
   );

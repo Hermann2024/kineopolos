@@ -58,7 +58,7 @@ export function PwaChrome() {
         </div>
       ) : null}
       {!installed && deferred ? (
-        <div className="fixed bottom-4 right-4 z-40 max-w-xs rounded-2xl border border-[var(--line)] bg-white p-4 shadow-xl">
+        <div className="surface-card fixed bottom-4 right-4 z-40 max-w-xs p-4 shadow-[var(--shadow)]">
           <p className="text-sm font-semibold">Installer Kinéopolos</p>
           <p className="mt-1 text-xs text-[var(--muted)]">
             App cabinet (PWA) — accès rapide, écran d’accueil, mode offline.

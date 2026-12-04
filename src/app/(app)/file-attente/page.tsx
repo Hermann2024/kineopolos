@@ -1,10 +1,9 @@
 import { addHours, startOfDay, endOfDay } from "date-fns";
 import { requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { PageHeader, Panel, Badge, Button, Field, Input, Select } from "@/components/ui";
+import { PageHeader, Panel, Badge, Button, Field, Input, Select, PanelTitle } from "@/components/ui";
 import {
-  addWaitlistAction,
-  updateWaitlistStatusAction,
+  addWaitlistAction, updateWaitlistStatusAction,
 } from "@/lib/actions/clinical";
 
 export default async function FileAttentePage() {
@@ -13,33 +12,12 @@ export default async function FileAttentePage() {
 
   const [patients, entries, cancellations, gaps] = await Promise.all([
     prisma.patient.findMany({
-      where: { organizationId: orgId },
-      orderBy: { lastName: "asc" },
-    }),
-    prisma.waitlistEntry.findMany({
-      where: { organizationId: orgId, status: { in: ["WAITING", "OFFERED"] } },
-      include: { patient: true },
-      orderBy: [{ priority: "desc" }, { createdAt: "asc" }],
-    }),
-    prisma.appointment.findMany({
+      where: { organizationId: orgId }, orderBy: { lastName: "asc" }, }), prisma.waitlistEntry.findMany({
+      where: { organizationId: orgId, status: { in: ["WAITING", "OFFERED"] } }, include: { patient: true }, orderBy: [{ priority: "desc" }, { createdAt: "asc" }], }), prisma.appointment.findMany({
       where: {
-        organizationId: orgId,
-        status: "CANCELLED",
-        startAt: { gte: startOfDay(new Date()), lte: endOfDay(addHours(new Date(), 72)) },
-      },
-      include: { patient: true, practitioner: true },
-      orderBy: { startAt: "asc" },
-      take: 8,
-    }),
-    prisma.appointment.findMany({
+        organizationId: orgId, status: "CANCELLED", startAt: { gte: startOfDay(new Date()), lte: endOfDay(addHours(new Date(), 72)) }, }, include: { patient: true, practitioner: true }, orderBy: { startAt: "asc" }, take: 8, }), prisma.appointment.findMany({
       where: {
-        organizationId: orgId,
-        startAt: { gte: new Date(), lte: addHours(new Date(), 48) },
-        status: { in: ["SCHEDULED", "CONFIRMED"] },
-      },
-      orderBy: { startAt: "asc" },
-    }),
-  ]);
+        organizationId: orgId, startAt: { gte: new Date(), lte: addHours(new Date(), 48) }, status: { in: ["SCHEDULED", "CONFIRMED"] }, }, orderBy: { startAt: "asc" }, }), ]);
 
   // Créneaux libres heuristiques : trous > 45 min entre RDV
   const freeSlots: { start: Date; end: Date }[] = [];
@@ -60,29 +38,29 @@ export default async function FileAttentePage() {
       />
 
       <div className="mb-6 grid gap-4 md:grid-cols-3">
-        <Panel>
-          <p className="text-sm text-[var(--muted)]">En file</p>
-          <p className="mt-1 font-[family-name:var(--font-display)] text-3xl">
+        <div className="stat-tile">
+          <p className="section-title">En file</p>
+          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl tracking-tight">
             {entries.length}
           </p>
-        </Panel>
-        <Panel>
-          <p className="text-sm text-[var(--muted)]">Annulations 72 h</p>
-          <p className="mt-1 font-[family-name:var(--font-display)] text-3xl">
+        </div>
+        <div className="stat-tile">
+          <p className="section-title">Annulations 72 h</p>
+          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl tracking-tight">
             {cancellations.length}
           </p>
-        </Panel>
-        <Panel>
-          <p className="text-sm text-[var(--muted)]">Trous détectés 48 h</p>
-          <p className="mt-1 font-[family-name:var(--font-display)] text-3xl">
+        </div>
+        <div className="stat-tile">
+          <p className="section-title">Trous détectés 48 h</p>
+          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl tracking-tight">
             {freeSlots.length}
           </p>
-        </Panel>
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel>
-          <h2 className="mb-4 text-lg font-semibold">Ajouter un patient</h2>
+          <PanelTitle>Ajouter un patient</PanelTitle>
           <form action={addWaitlistAction} className="space-y-3">
             <Field label="Patient">
               <Select name="patientId" required defaultValue="">
@@ -115,7 +93,7 @@ export default async function FileAttentePage() {
         </Panel>
 
         <Panel>
-          <h2 className="mb-4 text-lg font-semibold">Matching suggéré</h2>
+          <PanelTitle>Matching suggéré</PanelTitle>
           {entries.length === 0 ? (
             <p className="text-sm text-[var(--muted)]">File vide.</p>
           ) : (
@@ -125,10 +103,7 @@ export default async function FileAttentePage() {
                   ? { start: cancellations[i].startAt, end: cancellations[i].endAt }
                   : null);
                 return (
-                  <div
-                    key={e.id}
-                    className="rounded-xl border border-[var(--line)] bg-white/80 p-3"
-                  >
+                  <div key={e.id} className="list-card">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <p className="font-semibold">
@@ -147,10 +122,7 @@ export default async function FileAttentePage() {
                       <p className="mt-2 text-sm text-[var(--brand-dark)]">
                         Créneau proposé :{" "}
                         {slot.start.toLocaleString("fr-FR", {
-                          weekday: "short",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                          weekday: "short", hour: "2-digit", minute: "2-digit", })}
                       </p>
                     ) : (
                       <p className="mt-2 text-sm text-[var(--muted)]">

@@ -65,17 +65,14 @@ export function PatientForm({
         });
       }}
     >
+      <div className="sm:col-span-2">
+        <p className="section-title mb-1">Identité</p>
+      </div>
       <Field label="Prénom">
         <Input name="firstName" required defaultValue={initial?.firstName || ""} />
       </Field>
       <Field label="Nom">
         <Input name="lastName" required defaultValue={initial?.lastName || ""} />
-      </Field>
-      <Field label="Email">
-        <Input name="email" type="email" defaultValue={initial?.email || ""} />
-      </Field>
-      <Field label="Téléphone">
-        <Input name="phone" defaultValue={initial?.phone || ""} />
       </Field>
       <Field label="Date de naissance">
         <Input name="birthDate" type="date" defaultValue={initial?.birthDate || ""} />
@@ -88,6 +85,9 @@ export function PatientForm({
           <option value="A">Autre</option>
         </Select>
       </Field>
+      <Field label="Profession">
+        <Input name="profession" defaultValue={initial?.profession || ""} />
+      </Field>
       <Field label="Adresse">
         <Input name="address" defaultValue={initial?.address || ""} />
       </Field>
@@ -97,8 +97,15 @@ export function PatientForm({
       <Field label="Code postal">
         <Input name="postalCode" defaultValue={initial?.postalCode || ""} />
       </Field>
-      <Field label="Profession">
-        <Input name="profession" defaultValue={initial?.profession || ""} />
+
+      <div className="sm:col-span-2 pt-2">
+        <p className="section-title mb-1">Contact &amp; administratif</p>
+      </div>
+      <Field label="Email">
+        <Input name="email" type="email" defaultValue={initial?.email || ""} />
+      </Field>
+      <Field label="Téléphone">
+        <Input name="phone" defaultValue={initial?.phone || ""} />
       </Field>
       <Field label="Médecin traitant">
         <Input name="doctor" defaultValue={initial?.doctor || ""} />
@@ -121,7 +128,7 @@ export function PatientForm({
         />
       </Field>
       <div className="sm:col-span-2">
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-4 py-3 text-sm">
           <input
             type="checkbox"
             name="portalEnabled"
@@ -131,6 +138,10 @@ export function PatientForm({
           />
           Accès app patient activé
         </label>
+      </div>
+
+      <div className="sm:col-span-2 pt-2">
+        <p className="section-title mb-1">Clinique</p>
       </div>
       <div className="sm:col-span-2">
         <Field label="Antécédents">

@@ -1,6 +1,6 @@
 import { requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { PageHeader, Panel, Badge } from "@/components/ui";
+import { PageHeader, Panel, Badge, PanelTitle } from "@/components/ui";
 import { ScoreForm } from "@/components/score-form";
 import { interpretScore } from "@/lib/clinical-scores";
 
@@ -8,16 +8,8 @@ export default async function ScoresPage() {
   const session = await requireSession();
   const [patients, scores] = await Promise.all([
     prisma.patient.findMany({
-      where: { organizationId: session.organizationId },
-      orderBy: { lastName: "asc" },
-    }),
-    prisma.clinicalScore.findMany({
-      where: { organizationId: session.organizationId },
-      include: { patient: true },
-      orderBy: { recordedAt: "desc" },
-      take: 40,
-    }),
-  ]);
+      where: { organizationId: session.organizationId }, orderBy: { lastName: "asc" }, }), prisma.clinicalScore.findMany({
+      where: { organizationId: session.organizationId }, include: { patient: true }, orderBy: { recordedAt: "desc" }, take: 40, }), ]);
 
   const byPatient = new Map<string, typeof scores>();
   for (const s of scores) {
@@ -35,17 +27,15 @@ export default async function ScoresPage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel>
-          <h2 className="mb-4 text-lg font-semibold">Nouveau questionnaire</h2>
+          <PanelTitle>Nouveau questionnaire</PanelTitle>
           <ScoreForm
             patients={patients.map((p) => ({
-              id: p.id,
-              label: `${p.lastName} ${p.firstName}`,
-            }))}
+              id: p.id, label: `${p.lastName} ${p.firstName}`, }))}
           />
         </Panel>
 
         <Panel>
-          <h2 className="mb-4 text-lg font-semibold">Trajectoires récentes</h2>
+          <PanelTitle>Trajectoires récentes</PanelTitle>
           <div className="space-y-4">
             {scores.length === 0 ? (
               <p className="text-sm text-[var(--muted)]">Aucun score pour l’instant.</p>
@@ -57,10 +47,7 @@ export default async function ScoresPage() {
                   .reverse();
                 const max = Math.max(...series.map((x) => x.percent ?? x.score), 1);
                 return (
-                  <div
-                    key={s.id}
-                    className="rounded-xl border border-[var(--line)] bg-white/70 p-3"
-                  >
+                  <div key={s.id} className="list-card">
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <p className="font-semibold">
@@ -86,10 +73,7 @@ export default async function ScoresPage() {
                           className="flex-1 rounded-t bg-[var(--brand)]/70"
                           style={{
                             height: `${Math.max(
-                              12,
-                              ((point.percent ?? point.score) / max) * 100,
-                            )}%`,
-                          }}
+                              12, ((point.percent ?? point.score) / max) * 100, )}%`, }}
                           title={String(point.score)}
                         />
                       ))}

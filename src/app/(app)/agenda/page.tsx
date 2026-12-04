@@ -1,22 +1,14 @@
 import {
-  addMonths,
-  endOfMonth,
-  endOfWeek,
-  format,
-  startOfDay,
-  startOfMonth,
-  startOfWeek,
-  subMonths,
+  addMonths, endOfMonth, endOfWeek, format, startOfDay, startOfMonth, startOfWeek, subMonths,
 } from "date-fns";
 import { fr } from "date-fns/locale";
 import { requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { Button, Field, Input, PageHeader, Panel, Select } from "@/components/ui";
+import { Button, Field, Input, PageHeader, Panel, Select, PanelTitle } from "@/components/ui";
 import { createAppointmentAction } from "@/lib/actions/appointments";
 import { predictNoshow } from "@/lib/noshow";
 import {
-  ModernCalendar,
-  type CalendarEvent,
+  ModernCalendar, type CalendarEvent,
 } from "@/components/modern-calendar";
 
 export default async function AgendaPage({
@@ -30,87 +22,42 @@ export default async function AgendaPage({
     ? startOfDay(
         /^\d{4}-\d{2}-\d{2}$/.test(day)
           ? new Date(`${day}T12:00:00`)
-          : new Date(day),
-      )
+          : new Date(day), )
     : startOfDay(new Date());
   const initialView =
     view === "day" || view === "month" || view === "week" ? view : "week";
 
   // Charge assez large pour basculer jour/semaine/mois sans recharger
   const rangeStart = startOfWeek(startOfMonth(subMonths(base, 1)), {
-    weekStartsOn: 1,
-  });
+    weekStartsOn: 1, });
   const rangeEnd = endOfWeek(endOfMonth(addMonths(base, 1)), { weekStartsOn: 1 });
 
   const [appointments, patients, practitioners, noshowStats, completedStats] =
     await Promise.all([
       prisma.appointment.findMany({
         where: {
-          organizationId: session.organizationId,
-          startAt: { gte: rangeStart, lte: rangeEnd },
-        },
-        include: { patient: true, practitioner: true, room: true },
-        orderBy: { startAt: "asc" },
-      }),
-      prisma.patient.findMany({
-        where: { organizationId: session.organizationId },
-        orderBy: { lastName: "asc" },
-      }),
-      prisma.user.findMany({
+          organizationId: session.organizationId, startAt: { gte: rangeStart, lte: rangeEnd }, }, include: { patient: true, practitioner: true, room: true }, orderBy: { startAt: "asc" }, }), prisma.patient.findMany({
+        where: { organizationId: session.organizationId }, orderBy: { lastName: "asc" }, }), prisma.user.findMany({
         where: {
-          organizationId: session.organizationId,
-          role: { in: ["OWNER", "PRACTITIONER"] },
-        },
-      }),
-      prisma.appointment.groupBy({
-        by: ["patientId"],
-        where: { organizationId: session.organizationId, status: "NOSHOW" },
-        _count: true,
-      }),
-      prisma.appointment.groupBy({
-        by: ["patientId"],
-        where: { organizationId: session.organizationId, status: "COMPLETED" },
-        _count: true,
-      }),
-    ]);
+          organizationId: session.organizationId, role: { in: ["OWNER", "PRACTITIONER"] }, }, }), prisma.appointment.groupBy({
+        by: ["patientId"], where: { organizationId: session.organizationId, status: "NOSHOW" }, _count: true, }), prisma.appointment.groupBy({
+        by: ["patientId"], where: { organizationId: session.organizationId, status: "COMPLETED" }, _count: true, }), ]);
 
   const noshowMap = new Map(
-    noshowStats.filter((s) => s.patientId).map((s) => [s.patientId!, s._count]),
-  );
+    noshowStats.filter((s) => s.patientId).map((s) => [s.patientId!, s._count]), );
   const completedMap = new Map(
-    completedStats.filter((s) => s.patientId).map((s) => [s.patientId!, s._count]),
-  );
+    completedStats.filter((s) => s.patientId).map((s) => [s.patientId!, s._count]), );
 
   const events: CalendarEvent[] = appointments.map((a) => {
     const prediction = predictNoshow({
-      startAt: a.startAt,
-      status: a.status,
-      reminderSent: a.reminderSent,
-      patient: a.patient
+      startAt: a.startAt, status: a.status, reminderSent: a.reminderSent, patient: a.patient
         ? {
-            phone: a.patient.phone,
-            email: a.patient.email,
-            noshowCount: noshowMap.get(a.patientId!) || 0,
-            completedCount: completedMap.get(a.patientId!) || 0,
-          }
-        : null,
-    });
+            phone: a.patient.phone, email: a.patient.email, noshowCount: noshowMap.get(a.patientId!) || 0, completedCount: completedMap.get(a.patientId!) || 0, }
+        : null, });
     return {
-      id: a.id,
-      title: a.title,
-      startAt: a.startAt.toISOString(),
-      endAt: a.endAt.toISOString(),
-      status: a.status,
-      type: a.type,
-      color: a.practitioner?.color || "#0D7377",
-      practitioner: a.practitioner
+      id: a.id, title: a.title, startAt: a.startAt.toISOString(), endAt: a.endAt.toISOString(), status: a.status, type: a.type, color: a.practitioner?.color || "#0D7377", practitioner: a.practitioner
         ? `${a.practitioner.firstName} ${a.practitioner.lastName}`
-        : null,
-      room: a.room?.name || null,
-      noshowRisk: prediction.risk,
-      noshowLevel: prediction.level,
-      noshowReason: prediction.reasons[0] || null,
-    };
+        : null, room: a.room?.name || null, noshowRisk: prediction.risk, noshowLevel: prediction.level, noshowReason: prediction.reasons[0] || null, };
   });
 
   const dayValue = format(base, "yyyy-MM-dd");
@@ -151,7 +98,7 @@ export default async function AgendaPage({
         </div>
 
         <Panel className="h-fit xl:col-span-1">
-          <h2 className="mb-4 text-lg font-semibold">Nouveau RDV</h2>
+          <PanelTitle>Nouveau RDV</PanelTitle>
           <form action={createAppointmentAction} className="space-y-3">
             <Field label="Patient">
               <Select name="patientId" required defaultValue="">

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
 
@@ -159,4 +160,51 @@ export function EmptyState({
 
 export function SectionLabel({ children }: { children: ReactNode }) {
   return <p className="section-title mb-2 px-1">{children}</p>;
+}
+
+export function PanelTitle({
+  children,
+  meta,
+}: {
+  children: ReactNode;
+  meta?: ReactNode;
+}) {
+  return (
+    <div className="panel-title-row">
+      <h2 className="panel-title">{children}</h2>
+      {meta ? <div className="panel-title-meta">{meta}</div> : null}
+    </div>
+  );
+}
+
+export function PrimaryLink({
+  href,
+  children,
+  className,
+}: {
+  href: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <Link href={href} className={cn("btn-primary-link", className)}>
+      {children}
+    </Link>
+  );
+}
+
+export function SecondaryLink({
+  href,
+  children,
+  className,
+}: {
+  href: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <Link href={href} className={cn("btn-secondary-link", className)}>
+      {children}
+    </Link>
+  );
 }

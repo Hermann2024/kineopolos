@@ -1,19 +1,9 @@
 import { requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import {
-  Badge,
-  Button,
-  Field,
-  Input,
-  PageHeader,
-  Panel,
-  Select,
-  Textarea,
-} from "@/components/ui";
+  Badge, Button, Field, Input, PageHeader, Panel, Select, Textarea, PanelTitle } from "@/components/ui";
 import {
-  replyPatientInboxAction,
-  sendPatientMessageAction,
-  sendRemindersAction,
+  replyPatientInboxAction, sendPatientMessageAction, sendRemindersAction,
 } from "@/lib/actions/messages";
 import { formatDateTime } from "@/lib/utils";
 
@@ -21,22 +11,9 @@ export default async function MessagesPage() {
   const session = await requireSession();
   const [messages, patients, inbox] = await Promise.all([
     prisma.message.findMany({
-      where: { organizationId: session.organizationId },
-      include: { patient: true },
-      orderBy: { createdAt: "desc" },
-      take: 40,
-    }),
-    prisma.patient.findMany({
-      where: { organizationId: session.organizationId },
-      orderBy: { lastName: "asc" },
-    }),
-    prisma.patientMessage.findMany({
-      where: { organizationId: session.organizationId },
-      include: { patient: true },
-      orderBy: { createdAt: "desc" },
-      take: 30,
-    }),
-  ]);
+      where: { organizationId: session.organizationId }, include: { patient: true }, orderBy: { createdAt: "desc" }, take: 40, }), prisma.patient.findMany({
+      where: { organizationId: session.organizationId }, orderBy: { lastName: "asc" }, }), prisma.patientMessage.findMany({
+      where: { organizationId: session.organizationId }, include: { patient: true }, orderBy: { createdAt: "desc" }, take: 30, }), ]);
 
   return (
     <div>
@@ -52,12 +29,12 @@ export default async function MessagesPage() {
 
       <div className="grid gap-6 lg:grid-cols-5">
         <Panel className="lg:col-span-3 space-y-3">
-          <h2 className="text-lg font-semibold">Journal d&apos;envois</h2>
+          <PanelTitle>Journal d&apos;envois</PanelTitle>
           {messages.length === 0 ? (
             <p className="text-sm text-[var(--muted)]">Aucun message pour l&apos;instant.</p>
           ) : (
             messages.map((m) => (
-              <div key={m.id} className="rounded-xl border border-[var(--line)] p-3 text-sm">
+              <div key={m.id} className="list-card text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-semibold">
                     {m.channel} → {m.toAddress}
@@ -89,7 +66,7 @@ export default async function MessagesPage() {
 
         <div className="space-y-6 lg:col-span-2">
           <Panel>
-            <h2 className="mb-4 text-lg font-semibold">Envoyer un message</h2>
+            <PanelTitle>Envoyer un message</PanelTitle>
             <form action={sendPatientMessageAction} className="space-y-3">
               <Field label="Patient">
                 <Select name="patientId" required defaultValue="">
@@ -129,7 +106,7 @@ export default async function MessagesPage() {
           </Panel>
 
           <Panel>
-            <h2 className="mb-4 text-lg font-semibold">Inbox app patient</h2>
+            <PanelTitle>Inbox app patient</PanelTitle>
             <div className="mb-4 max-h-64 space-y-2 overflow-y-auto">
               {inbox.map((msg) => (
                 <div key={msg.id} className="rounded-lg bg-[var(--mist)] px-3 py-2 text-sm">

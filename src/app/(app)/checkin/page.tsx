@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { PageHeader, Panel, Badge, Button } from "@/components/ui";
+import { PageHeader, Panel, Badge, Button, PanelTitle } from "@/components/ui";
 import { callCheckInAction, completeCheckInAction } from "@/lib/actions/clinical";
 import { startOfDay } from "date-fns";
 import { BookingQr } from "@/components/booking-qr";
@@ -9,17 +9,11 @@ import { BookingQr } from "@/components/booking-qr";
 export default async function CheckinPage() {
   const session = await requireSession();
   const org = await prisma.organization.findUniqueOrThrow({
-    where: { id: session.organizationId },
-  });
+    where: { id: session.organizationId }, });
 
   const checkIns = await prisma.checkIn.findMany({
     where: {
-      organizationId: session.organizationId,
-      checkedInAt: { gte: startOfDay(new Date()) },
-    },
-    include: { patient: true },
-    orderBy: { checkedInAt: "asc" },
-  });
+      organizationId: session.organizationId, checkedInAt: { gte: startOfDay(new Date()) }, }, include: { patient: true }, orderBy: { checkedInAt: "asc" }, });
 
   const waiting = checkIns.filter((c) => c.status === "WAITING" || c.status === "CALLED");
 
@@ -32,10 +26,9 @@ export default async function CheckinPage() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Panel className="lg:col-span-2">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold">File du jour</h2>
-            <Badge tone="brand">{waiting.length} en attente</Badge>
-          </div>
+          <PanelTitle meta={<Badge tone="brand">{waiting.length} en attente</Badge>}>
+            File du jour
+          </PanelTitle>
           <div className="space-y-3">
             {checkIns.length === 0 ? (
               <p className="text-sm text-[var(--muted)]">
@@ -45,7 +38,7 @@ export default async function CheckinPage() {
               checkIns.map((c, idx) => (
                 <div
                   key={c.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-white/80 px-4 py-3"
+                  className="list-card flex flex-wrap items-center justify-between gap-3"
                 >
                   <div>
                     <p className="font-semibold">
@@ -54,9 +47,7 @@ export default async function CheckinPage() {
                     <p className="text-xs text-[var(--muted)]">
                       Arrivé{" "}
                       {c.checkedInAt.toLocaleTimeString("fr-FR", {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                        hour: "2-digit", minute: "2-digit", })}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -95,7 +86,7 @@ export default async function CheckinPage() {
         </Panel>
 
         <Panel>
-          <h2 className="mb-3 text-lg font-semibold">QR check-in</h2>
+          <PanelTitle>QR check-in</PanelTitle>
           <p className="mb-4 text-sm text-[var(--muted)]">
             Page publique :{" "}
             <Link className="text-[var(--brand)] underline" href={`/salle/${org.slug}`}>

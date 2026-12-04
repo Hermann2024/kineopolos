@@ -1,18 +1,9 @@
 import { requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import {
-  Badge,
-  Button,
-  Field,
-  Input,
-  PageHeader,
-  Panel,
-  Select,
-  Textarea,
-} from "@/components/ui";
+  Badge, Button, Field, Input, PageHeader, Panel, Select, Textarea, PanelTitle } from "@/components/ui";
 import {
-  createConsentAction,
-  signConsentAction,
+  createConsentAction, signConsentAction,
 } from "@/lib/actions/consents";
 import { formatDate } from "@/lib/utils";
 
@@ -20,15 +11,8 @@ export default async function ConsentementsPage() {
   const session = await requireSession();
   const [consents, patients] = await Promise.all([
     prisma.consent.findMany({
-      where: { organizationId: session.organizationId },
-      include: { patient: true },
-      orderBy: { createdAt: "desc" },
-    }),
-    prisma.patient.findMany({
-      where: { organizationId: session.organizationId },
-      orderBy: { lastName: "asc" },
-    }),
-  ]);
+      where: { organizationId: session.organizationId }, include: { patient: true }, orderBy: { createdAt: "desc" }, }), prisma.patient.findMany({
+      where: { organizationId: session.organizationId }, orderBy: { lastName: "asc" }, }), ]);
 
   return (
     <div>
@@ -39,8 +23,9 @@ export default async function ConsentementsPage() {
 
       <div className="grid gap-6 lg:grid-cols-5">
         <Panel className="lg:col-span-3 space-y-3">
+          <PanelTitle>Consentements enregistrés</PanelTitle>
           {consents.map((c) => (
-            <div key={c.id} className="rounded-xl border border-[var(--line)] p-4">
+            <div key={c.id} className="list-card">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="font-semibold">
@@ -80,7 +65,7 @@ export default async function ConsentementsPage() {
         </Panel>
 
         <Panel className="lg:col-span-2">
-          <h2 className="mb-4 text-lg font-semibold">Nouveau consentement</h2>
+          <PanelTitle>Nouveau consentement</PanelTitle>
           <form action={createConsentAction} className="space-y-3">
             <Field label="Patient">
               <Select name="patientId" required defaultValue="">

@@ -1,17 +1,9 @@
 import { requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import {
-  Button,
-  Field,
-  Input,
-  PageHeader,
-  Panel,
-  Select,
-  Textarea,
-} from "@/components/ui";
+  Button, Field, Input, PageHeader, Panel, Select, Textarea, PanelTitle } from "@/components/ui";
 import {
-  createExerciseAction,
-  prescribeExerciseAction,
+  createExerciseAction, prescribeExerciseAction,
 } from "@/lib/actions/exercises";
 
 export default async function ExercicesPage() {
@@ -19,15 +11,8 @@ export default async function ExercicesPage() {
   const [exercises, patients] = await Promise.all([
     prisma.exercise.findMany({
       where: {
-        OR: [{ isGlobal: true }, { organizationId: session.organizationId }],
-      },
-      orderBy: [{ category: "asc" }, { title: "asc" }],
-    }),
-    prisma.patient.findMany({
-      where: { organizationId: session.organizationId },
-      orderBy: { lastName: "asc" },
-    }),
-  ]);
+        OR: [{ isGlobal: true }, { organizationId: session.organizationId }], }, orderBy: [{ category: "asc" }, { title: "asc" }], }), prisma.patient.findMany({
+      where: { organizationId: session.organizationId }, orderBy: { lastName: "asc" }, }), ]);
 
   return (
     <div>
@@ -39,24 +24,24 @@ export default async function ExercicesPage() {
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="grid gap-4 sm:grid-cols-2 lg:col-span-3">
           {exercises.map((ex) => (
-            <Panel key={ex.id}>
+            <div key={ex.id} className="list-card">
               <p className="text-xs font-semibold uppercase tracking-wide text-[var(--brand)]">
                 {ex.category} · {ex.difficulty}
               </p>
-              <h3 className="mt-1 text-lg font-semibold">{ex.title}</h3>
+              <h3 className="panel-title mt-1 text-lg">{ex.title}</h3>
               <p className="mt-2 text-sm text-[var(--muted)]">
                 {ex.description || ex.instructions}
               </p>
               {ex.duration ? (
                 <p className="mt-2 text-xs font-medium text-[var(--ink)]">{ex.duration}</p>
               ) : null}
-            </Panel>
+            </div>
           ))}
         </div>
 
         <div className="space-y-6 lg:col-span-2">
           <Panel>
-            <h2 className="mb-4 text-lg font-semibold">Prescrire</h2>
+            <PanelTitle>Prescrire</PanelTitle>
             <form action={prescribeExerciseAction} className="space-y-3">
               <Field label="Patient">
                 <Select name="patientId" required defaultValue="">
@@ -103,7 +88,7 @@ export default async function ExercicesPage() {
           </Panel>
 
           <Panel>
-            <h2 className="mb-4 text-lg font-semibold">Ajouter un exercice</h2>
+            <PanelTitle>Ajouter un exercice</PanelTitle>
             <form action={createExerciseAction} className="space-y-3">
               <Field label="Titre">
                 <Input name="title" required />

@@ -1,4 +1,4 @@
-import { PageHeader, Panel } from "@/components/ui";
+import { PageHeader, Panel, PanelTitle } from "@/components/ui";
 import { Goniometer } from "@/components/goniometer";
 import { requireSession } from "@/lib/auth";
 
@@ -15,7 +15,7 @@ export default async function GoniometrePage() {
           <Goniometer />
         </Panel>
         <Panel>
-          <h2 className="text-lg font-semibold">Bonnes pratiques</h2>
+          <PanelTitle>Bonnes pratiques</PanelTitle>
           <ul className="mt-4 space-y-2 text-sm text-[var(--muted)]">
             <li>• Stabilisez le téléphone sur le segment proximal, zérotez.</li>
             <li>• Mesurez flexion / extension / ABD / rotations bilatérales.</li>

@@ -19,9 +19,7 @@ export function BookingQr({
     setUrl(`${window.location.origin}${path}`);
   }, [path]);
 
-  const qrData =
-    typeof window !== "undefined" ? `${window.location.origin}${path}` : url;
-  const qr = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(qrData)}`;
+  const qr = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(url)}`;
 
   return (
     <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
@@ -31,10 +29,10 @@ export function BookingQr({
         alt={`QR ${path}`}
         width={180}
         height={180}
-        className="rounded-xl border border-[var(--line)] bg-white p-2"
+        className="rounded-xl border border-[var(--line)] bg-white p-2 shadow-[var(--shadow-sm)]"
       />
       <div className="text-sm">
-        <p className="font-semibold">QR code</p>
+        <p className="font-semibold text-[var(--ink)]">QR code</p>
         <p className="mt-1 break-all text-[var(--muted)]">{url}</p>
         <p className="mt-2 text-xs text-[var(--muted)]">
           À afficher en salle d’attente.

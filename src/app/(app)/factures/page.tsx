@@ -1,17 +1,9 @@
 import { requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import {
-  Badge,
-  Button,
-  Field,
-  Input,
-  PageHeader,
-  Panel,
-  Select,
-} from "@/components/ui";
+  Badge, Button, Field, Input, PageHeader, Panel, Select, PanelTitle } from "@/components/ui";
 import {
-  createInvoiceAction,
-  markInvoicePaidAction,
+  createInvoiceAction, markInvoicePaidAction,
 } from "@/lib/actions/invoices";
 import { createInvoiceCheckoutAction } from "@/lib/actions/stripe-actions";
 import { formatCurrency, formatDate } from "@/lib/utils";
@@ -25,18 +17,9 @@ export default async function FacturesPage({
   const { paid } = await searchParams;
   const [invoices, patients, org] = await Promise.all([
     prisma.invoice.findMany({
-      where: { organizationId: session.organizationId },
-      include: { patient: true },
-      orderBy: { date: "desc" },
-    }),
-    prisma.patient.findMany({
-      where: { organizationId: session.organizationId },
-      orderBy: { lastName: "asc" },
-    }),
-    prisma.organization.findUniqueOrThrow({
-      where: { id: session.organizationId },
-    }),
-  ]);
+      where: { organizationId: session.organizationId }, include: { patient: true }, orderBy: { date: "desc" }, }), prisma.patient.findMany({
+      where: { organizationId: session.organizationId }, orderBy: { lastName: "asc" }, }), prisma.organization.findUniqueOrThrow({
+      where: { id: session.organizationId }, }), ]);
 
   const totalPaid = invoices
     .filter((i) => i.status === "PAID")
@@ -55,28 +38,28 @@ export default async function FacturesPage({
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-5">
-        <Panel className="overflow-x-auto p-0 lg:col-span-3">
-          <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="border-b border-[var(--line)] bg-[var(--mist)]/70 text-[var(--muted)]">
+        <Panel className="overflow-hidden !p-0 lg:col-span-3">
+          <table className="data-table min-w-[640px]">
+            <thead>
               <tr>
-                <th className="px-4 py-3 font-medium">N°</th>
-                <th className="px-4 py-3 font-medium">Patient</th>
-                <th className="px-4 py-3 font-medium">Date</th>
-                <th className="px-4 py-3 font-medium">Montant</th>
-                <th className="px-4 py-3 font-medium">Statut</th>
-                <th className="px-4 py-3 font-medium" />
+                <th>N°</th>
+                <th>Patient</th>
+                <th>Date</th>
+                <th>Montant</th>
+                <th>Statut</th>
+                <th />
               </tr>
             </thead>
             <tbody>
               {invoices.map((inv) => (
-                <tr key={inv.id} className="border-b border-[var(--line)] last:border-0">
-                  <td className="px-4 py-3 font-medium">{inv.number}</td>
-                  <td className="px-4 py-3">
+                <tr key={inv.id}>
+                  <td className="font-medium">{inv.number}</td>
+                  <td>
                     {inv.patient.firstName} {inv.patient.lastName}
                   </td>
-                  <td className="px-4 py-3">{formatDate(inv.date)}</td>
-                  <td className="px-4 py-3">{formatCurrency(inv.amount)}</td>
-                  <td className="px-4 py-3">
+                  <td>{formatDate(inv.date)}</td>
+                  <td>{formatCurrency(inv.amount)}</td>
+                  <td>
                     <Badge
                       tone={
                         inv.status === "PAID"
@@ -89,7 +72,7 @@ export default async function FacturesPage({
                       {inv.status}
                     </Badge>
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="text-right">
                     {inv.status !== "PAID" ? (
                       <div className="flex flex-wrap justify-end gap-2">
                         <form action={createInvoiceCheckoutAction.bind(null, inv.id)}>
@@ -114,7 +97,7 @@ export default async function FacturesPage({
         </Panel>
 
         <Panel className="lg:col-span-2">
-          <h2 className="mb-4 text-lg font-semibold">Nouvelle facture</h2>
+          <PanelTitle>Nouvelle facture</PanelTitle>
           <form action={createInvoiceAction} className="space-y-3">
             <Field label="Patient">
               <Select name="patientId" required defaultValue="">

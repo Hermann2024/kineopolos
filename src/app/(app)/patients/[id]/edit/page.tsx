@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { PageHeader, Panel } from "@/components/ui";
+import { PageHeader, Panel, SecondaryLink } from "@/components/ui";
 import { PatientForm } from "@/components/patient-form";
 
 export default async function EditPatientPage({
@@ -23,40 +22,16 @@ export default async function EditPatientPage({
         title={`Modifier · ${patient.firstName} ${patient.lastName}`}
         subtitle="Mettre à jour la fiche administrative et clinique"
         actions={
-          <Link
-            href={`/patients/${patient.id}`}
-            className="rounded-xl border border-[var(--line)] bg-white px-4 py-2.5 text-sm font-semibold"
-          >
-            Retour fiche
-          </Link>
+          <SecondaryLink href={`/patients/${patient.id}`}>Retour fiche</SecondaryLink>
         }
       />
       <Panel>
         <PatientForm
           mode="edit"
           initial={{
-            id: patient.id,
-            firstName: patient.firstName,
-            lastName: patient.lastName,
-            email: patient.email,
-            phone: patient.phone,
-            birthDate: patient.birthDate
+            id: patient.id, firstName: patient.firstName, lastName: patient.lastName, email: patient.email, phone: patient.phone, birthDate: patient.birthDate
               ? patient.birthDate.toISOString().slice(0, 10)
-              : "",
-            gender: patient.gender,
-            address: patient.address,
-            city: patient.city,
-            postalCode: patient.postalCode,
-            profession: patient.profession,
-            doctor: patient.doctor,
-            insurance: patient.insurance,
-            notes: patient.notes,
-            allergies: patient.allergies,
-            history: patient.history,
-            nir: patient.nir,
-            portalPin: patient.portalPin,
-            portalEnabled: patient.portalEnabled,
-          }}
+              : "", gender: patient.gender, address: patient.address, city: patient.city, postalCode: patient.postalCode, profession: patient.profession, doctor: patient.doctor, insurance: patient.insurance, notes: patient.notes, allergies: patient.allergies, history: patient.history, nir: patient.nir, portalPin: patient.portalPin, portalEnabled: patient.portalEnabled, }}
         />
       </Panel>
     </div>

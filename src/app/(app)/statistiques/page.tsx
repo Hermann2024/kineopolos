@@ -1,7 +1,7 @@
 import { startOfMonth, subMonths } from "date-fns";
 import { requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { PageHeader, Panel } from "@/components/ui";
+import { PageHeader, Panel, PanelTitle } from "@/components/ui";
 import { formatCurrency } from "@/lib/utils";
 
 export default async function StatistiquesPage() {
@@ -19,50 +19,23 @@ export default async function StatistiquesPage() {
       const [revenue, appointments, newPatients] = await Promise.all([
         prisma.invoice.aggregate({
           where: {
-            organizationId: orgId,
-            status: "PAID",
-            paidAt: { gte: m.start, lt: m.end },
-          },
-          _sum: { amount: true },
-        }),
-        prisma.appointment.count({
+            organizationId: orgId, status: "PAID", paidAt: { gte: m.start, lt: m.end }, }, _sum: { amount: true }, }), prisma.appointment.count({
           where: {
-            organizationId: orgId,
-            startAt: { gte: m.start, lt: m.end },
-            status: { not: "CANCELLED" },
-          },
-        }),
-        prisma.patient.count({
+            organizationId: orgId, startAt: { gte: m.start, lt: m.end }, status: { not: "CANCELLED" }, }, }), prisma.patient.count({
           where: {
-            organizationId: orgId,
-            createdAt: { gte: m.start, lt: m.end },
-          },
-        }),
-      ]);
+            organizationId: orgId, createdAt: { gte: m.start, lt: m.end }, }, }), ]);
       return {
-        label: m.label,
-        revenue: revenue._sum.amount || 0,
-        appointments,
-        newPatients,
-      };
-    }),
-  );
+        label: m.label, revenue: revenue._sum.amount || 0, appointments, newPatients, };
+    }), );
 
   const maxRevenue = Math.max(...monthly.map((m) => m.revenue), 1);
   const totalPatients = await prisma.patient.count({ where: { organizationId: orgId } });
   const completed = await prisma.appointment.count({
-    where: { organizationId: orgId, status: "COMPLETED" },
-  });
+    where: { organizationId: orgId, status: "COMPLETED" }, });
   const noshow = await prisma.appointment.count({
-    where: { organizationId: orgId, status: "NOSHOW" },
-  });
+    where: { organizationId: orgId, status: "NOSHOW" }, });
   const motifs = await prisma.session.groupBy({
-    by: ["motif"],
-    where: { organizationId: orgId, motif: { not: null } },
-    _count: true,
-    orderBy: { _count: { motif: "desc" } },
-    take: 5,
-  });
+    by: ["motif"], where: { organizationId: orgId, motif: { not: null } }, _count: true, orderBy: { _count: { motif: "desc" } }, take: 5, });
 
   return (
     <div>
@@ -72,22 +45,28 @@ export default async function StatistiquesPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Panel>
-          <p className="text-sm text-[var(--muted)]">Patients actifs</p>
-          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl">{totalPatients}</p>
-        </Panel>
-        <Panel>
-          <p className="text-sm text-[var(--muted)]">Séances terminées</p>
-          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl">{completed}</p>
-        </Panel>
-        <Panel>
-          <p className="text-sm text-[var(--muted)]">No-show</p>
-          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl">{noshow}</p>
-        </Panel>
+        <div className="stat-tile">
+          <p className="section-title">Patients actifs</p>
+          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl tracking-tight">
+            {totalPatients}
+          </p>
+        </div>
+        <div className="stat-tile">
+          <p className="section-title">Séances terminées</p>
+          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl tracking-tight">
+            {completed}
+          </p>
+        </div>
+        <div className="stat-tile">
+          <p className="section-title">No-show</p>
+          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl tracking-tight">
+            {noshow}
+          </p>
+        </div>
       </div>
 
       <Panel className="mt-6">
-        <h2 className="mb-6 text-lg font-semibold">Recettes sur 6 mois</h2>
+        <PanelTitle>Recettes sur 6 mois</PanelTitle>
         <div className="flex h-48 items-end gap-3">
           {monthly.map((m) => (
             <div key={m.label} className="flex flex-1 flex-col items-center gap-2">
@@ -102,7 +81,7 @@ export default async function StatistiquesPage() {
         </div>
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           {monthly.slice(-3).map((m) => (
-            <div key={m.label} className="rounded-xl bg-[var(--mist)] p-3 text-sm">
+            <div key={m.label} className="list-card text-sm">
               <p className="font-semibold capitalize">{m.label}</p>
               <p>{formatCurrency(m.revenue)}</p>
               <p className="text-[var(--muted)]">
@@ -114,7 +93,7 @@ export default async function StatistiquesPage() {
       </Panel>
 
       <Panel className="mt-6">
-        <h2 className="mb-4 text-lg font-semibold">Motifs les plus fréquents</h2>
+        <PanelTitle>Motifs les plus fréquents</PanelTitle>
         <div className="space-y-2">
           {motifs.length === 0 ? (
             <p className="text-sm text-[var(--muted)]">Pas encore assez de données.</p>

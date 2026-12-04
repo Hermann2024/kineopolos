@@ -17,7 +17,7 @@ export default function ProtocolesPage() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-[var(--brand)]">
                   {p.specialty} · {p.duration}
                 </p>
-                <h2 className="mt-1 text-xl font-semibold">{p.title}</h2>
+                <h2 className="panel-title mt-1">{p.title}</h2>
               </div>
               <div className="flex flex-wrap gap-1">
                 {p.tags.map((t) => (
@@ -39,7 +39,7 @@ export default function ProtocolesPage() {
 
             <div className="mt-4 space-y-3">
               {p.steps.map((s) => (
-                <div key={s.week} className="rounded-xl bg-[var(--mist)] p-3 text-sm">
+                <div key={s.week} className="list-card text-sm">
                   <p className="font-semibold">
                     {s.week} — {s.focus}
                   </p>
@@ -55,7 +55,7 @@ export default function ProtocolesPage() {
               </p>
               <Link
                 href={`/seances?protocol=${p.id}`}
-                className="shrink-0 rounded-xl bg-[var(--brand)] px-3 py-2 text-sm font-semibold text-white"
+                className="btn-primary-link shrink-0"
               >
                 Utiliser en séance
               </Link>

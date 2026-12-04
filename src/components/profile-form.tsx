@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { updateProfileAction } from "@/lib/actions/settings";
-import { Button, Field, Input, Panel } from "./ui";
+import { Button, Field, Input, Panel, PanelTitle} from "./ui";
 
 const COLORS = ["#0D7377", "#2A9D8F", "#E9B44C", "#E76F51", "#264653", "#457B9D"];
 
@@ -50,7 +50,7 @@ export function ProfileForm({
       </Panel>
 
       <Panel>
-        <h2 className="mb-1 text-lg font-semibold">Informations personnelles</h2>
+        <PanelTitle>Informations personnelles</PanelTitle>
         <p className="mb-5 text-sm text-[var(--muted)]">
           Ces infos apparaissent dans l’agenda, les séances et le header.
         </p>

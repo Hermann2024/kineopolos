@@ -3,26 +3,9 @@ import { prisma } from "@/lib/db";
 import { NGAP_ACTS } from "@/lib/ngap";
 import { evaluateCndaChecklist } from "@/lib/cnda";
 import {
-  Badge,
-  Button,
-  Field,
-  Input,
-  PageHeader,
-  Panel,
-  Select,
-} from "@/components/ui";
+  Badge, Button, Field, Input, PageHeader, Panel, Select, PanelTitle } from "@/components/ui";
 import {
-  addFseToLotAction,
-  attachScorAction,
-  connectCpsAction,
-  createFseAction,
-  disconnectCpsAction,
-  markFsePaidAmoAction,
-  readVitaleAction,
-  sendScorAction,
-  signFseAction,
-  transmitLotAction,
-  updateCndaIdentityAction,
+  addFseToLotAction, attachScorAction, connectCpsAction, createFseAction, disconnectCpsAction, markFsePaidAmoAction, readVitaleAction, sendScorAction, signFseAction, transmitLotAction, updateCndaIdentityAction,
 } from "@/lib/actions/fse";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
 import { CNDA_REGISTRATION_CHECKLIST, EDITOR } from "@/lib/editor";
@@ -32,72 +15,20 @@ export default async function SesamVitalePage() {
   const orgId = session.organizationId;
 
   const [
-    org,
-    cps,
-    fses,
-    patients,
-    readings,
-    lots,
-    noemie,
-    scor,
-    audits,
-  ] = await Promise.all([
-    prisma.organization.findUniqueOrThrow({ where: { id: orgId } }),
-    prisma.cpsSession.findFirst({
-      where: { organizationId: orgId, userId: session.id, active: true },
-    }),
-    prisma.fse.findMany({
-      where: { organizationId: orgId },
-      include: { patient: true, lot: true, scorDocuments: true },
-      orderBy: { createdAt: "desc" },
-      take: 30,
-    }),
-    prisma.patient.findMany({
-      where: { organizationId: orgId },
-      orderBy: { lastName: "asc" },
-    }),
-    prisma.vitaleReading.findMany({
-      where: { organizationId: orgId },
-      include: { patient: true },
-      orderBy: { readAt: "desc" },
-      take: 10,
-    }),
-    prisma.transmissionLot.findMany({
-      where: { organizationId: orgId },
-      include: { fses: true },
-      orderBy: { createdAt: "desc" },
-      take: 10,
-    }),
-    prisma.noemieReturn.findMany({
-      where: { organizationId: orgId },
-      include: { fse: true },
-      orderBy: { receivedAt: "desc" },
-      take: 15,
-    }),
-    prisma.scorDocument.findMany({
-      where: { organizationId: orgId },
-      include: { fse: true, patient: true },
-      orderBy: { createdAt: "desc" },
-      take: 15,
-    }),
-    prisma.cndaAuditLog.findMany({
-      where: { organizationId: orgId },
-      orderBy: { createdAt: "desc" },
-      take: 25,
-    }),
-  ]);
+    org, cps, fses, patients, readings, lots, noemie, scor, audits, ] = await Promise.all([
+    prisma.organization.findUniqueOrThrow({ where: { id: orgId } }), prisma.cpsSession.findFirst({
+      where: { organizationId: orgId, userId: session.id, active: true }, }), prisma.fse.findMany({
+      where: { organizationId: orgId }, include: { patient: true, lot: true, scorDocuments: true }, orderBy: { createdAt: "desc" }, take: 30, }), prisma.patient.findMany({
+      where: { organizationId: orgId }, orderBy: { lastName: "asc" }, }), prisma.vitaleReading.findMany({
+      where: { organizationId: orgId }, include: { patient: true }, orderBy: { readAt: "desc" }, take: 10, }), prisma.transmissionLot.findMany({
+      where: { organizationId: orgId }, include: { fses: true }, orderBy: { createdAt: "desc" }, take: 10, }), prisma.noemieReturn.findMany({
+      where: { organizationId: orgId }, include: { fse: true }, orderBy: { receivedAt: "desc" }, take: 15, }), prisma.scorDocument.findMany({
+      where: { organizationId: orgId }, include: { fse: true, patient: true }, orderBy: { createdAt: "desc" }, take: 15, }), prisma.cndaAuditLog.findMany({
+      where: { organizationId: orgId }, orderBy: { createdAt: "desc" }, take: 25, }), ]);
 
   const checklist = evaluateCndaChecklist(org, {
-    cpsSessions: await prisma.cpsSession.count({ where: { organizationId: orgId } }),
-    vitaleReadings: await prisma.vitaleReading.count({ where: { organizationId: orgId } }),
-    signedFses: await prisma.fse.count({
-      where: { organizationId: orgId, signedAt: { not: null } },
-    }),
-    lots: await prisma.transmissionLot.count({ where: { organizationId: orgId } }),
-    noemie: await prisma.noemieReturn.count({ where: { organizationId: orgId } }),
-    scor: await prisma.scorDocument.count({ where: { organizationId: orgId } }),
-    audits: await prisma.cndaAuditLog.count({ where: { organizationId: orgId } }),
-  });
+    cpsSessions: await prisma.cpsSession.count({ where: { organizationId: orgId } }), vitaleReadings: await prisma.vitaleReading.count({ where: { organizationId: orgId } }), signedFses: await prisma.fse.count({
+      where: { organizationId: orgId, signedAt: { not: null } }, }), lots: await prisma.transmissionLot.count({ where: { organizationId: orgId } }), noemie: await prisma.noemieReturn.count({ where: { organizationId: orgId } }), scor: await prisma.scorDocument.count({ where: { organizationId: orgId } }), audits: await prisma.cndaAuditLog.count({ where: { organizationId: orgId } }), });
   const checklistOk = checklist.filter((c) => c.ok).length;
 
   return (
@@ -119,7 +50,7 @@ export default async function SesamVitalePage() {
       </Panel>
 
       <Panel className="mb-6">
-        <h2 className="mb-3 text-lg font-semibold">Démarches CNDA — TECH-CONSULTING</h2>
+        <PanelTitle>Démarches CNDA — TECH-CONSULTING</PanelTitle>
         <ol className="space-y-2 text-sm">
           {CNDA_REGISTRATION_CHECKLIST.map((item) => (
             <li key={item.step} className="flex gap-3">
@@ -175,7 +106,7 @@ export default async function SesamVitalePage() {
         {/* Colonne 1 : CPS + Vitale + Création */}
         <div className="space-y-6">
           <Panel>
-            <h2 className="mb-3 text-lg font-semibold">1. Session CPS</h2>
+            <PanelTitle>1. Session CPS</PanelTitle>
             {cps ? (
               <div className="space-y-2 text-sm">
                 <p>
@@ -200,7 +131,7 @@ export default async function SesamVitalePage() {
           </Panel>
 
           <Panel>
-            <h2 className="mb-3 text-lg font-semibold">2. Lecture Vitale / ADR</h2>
+            <PanelTitle>2. Lecture Vitale / ADR</PanelTitle>
             <form action={readVitaleAction} className="space-y-3">
               <Field label="Patient">
                 <Select name="patientId" required defaultValue="">
@@ -237,7 +168,7 @@ export default async function SesamVitalePage() {
           </Panel>
 
           <Panel>
-            <h2 className="mb-3 text-lg font-semibold">3. Créer une FSE</h2>
+            <PanelTitle>3. Créer une FSE</PanelTitle>
             <form action={createFseAction} className="space-y-3">
               <Field label="Patient">
                 <Select name="patientId" required defaultValue="">
@@ -292,7 +223,7 @@ export default async function SesamVitalePage() {
         {/* Colonne 2 : FSE + Lots */}
         <div className="space-y-6">
           <Panel className="space-y-3">
-            <h2 className="text-lg font-semibold">4. FSE — signature & lot</h2>
+            <PanelTitle>4. FSE — signature & lot</PanelTitle>
             {fses.length === 0 ? (
               <p className="text-sm text-[var(--muted)]">Aucune FSE.</p>
             ) : (
@@ -302,7 +233,7 @@ export default async function SesamVitalePage() {
                   quantity: number;
                 }[];
                 return (
-                  <div key={f.id} className="rounded-xl border border-[var(--line)] p-3 text-sm">
+                  <div key={f.id} className="list-card text-sm">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <p className="font-semibold">
@@ -356,9 +287,9 @@ export default async function SesamVitalePage() {
           </Panel>
 
           <Panel className="space-y-3">
-            <h2 className="text-lg font-semibold">5. Lots & télétransmission</h2>
+            <PanelTitle>5. Lots & télétransmission</PanelTitle>
             {lots.map((lot) => (
-              <div key={lot.id} className="rounded-xl border border-[var(--line)] p-3 text-sm">
+              <div key={lot.id} className="list-card text-sm">
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <p className="font-semibold">{lot.number}</p>
@@ -393,7 +324,7 @@ export default async function SesamVitalePage() {
         {/* Colonne 3 : NOEMIE, SCOR, Checklist, Identité */}
         <div className="space-y-6">
           <Panel>
-            <h2 className="mb-3 text-lg font-semibold">6. Retours NOEMIE</h2>
+            <PanelTitle>6. Retours NOEMIE</PanelTitle>
             <div className="max-h-48 space-y-2 overflow-y-auto">
               {noemie.length === 0 ? (
                 <p className="text-sm text-[var(--muted)]">Aucun retour.</p>
@@ -409,7 +340,7 @@ export default async function SesamVitalePage() {
           </Panel>
 
           <Panel>
-            <h2 className="mb-3 text-lg font-semibold">7. SCOR</h2>
+            <PanelTitle>7. SCOR</PanelTitle>
             <form action={attachScorAction} className="mb-3 space-y-2">
               <Select name="fseId" required defaultValue="">
                 <option value="" disabled>
@@ -459,7 +390,7 @@ export default async function SesamVitalePage() {
           </Panel>
 
           <Panel>
-            <h2 className="mb-3 text-lg font-semibold">Checklist CNDA</h2>
+            <PanelTitle>Checklist CNDA</PanelTitle>
             <div className="space-y-2">
               {checklist.map((item) => (
                 <div
@@ -479,7 +410,7 @@ export default async function SesamVitalePage() {
           </Panel>
 
           <Panel>
-            <h2 className="mb-3 text-lg font-semibold">Identité éditeur CNDA</h2>
+            <PanelTitle>Identité éditeur CNDA</PanelTitle>
             <form action={updateCndaIdentityAction} className="space-y-2 text-sm">
               <Field label="NIE">
                 <Input name="nie" defaultValue={org.nie || ""} placeholder="À obtenir sur cnda.ameli.fr" />
@@ -527,7 +458,7 @@ export default async function SesamVitalePage() {
           </Panel>
 
           <Panel>
-            <h2 className="mb-3 text-lg font-semibold">Journal d&apos;audit</h2>
+            <PanelTitle>Journal d&apos;audit</PanelTitle>
             <div className="max-h-56 space-y-2 overflow-y-auto text-xs">
               {audits.map((a) => (
                 <div key={a.id} className="border-b border-[var(--line)] pb-2">

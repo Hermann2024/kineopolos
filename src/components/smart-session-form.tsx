@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { Sparkles } from "lucide-react";
 import { CARE_PROTOCOLS, generateSessionDraft } from "@/lib/protocols";
 import { createSessionNoteAction } from "@/lib/actions/sessions";
@@ -23,7 +22,6 @@ export function SmartSessionForm({
   patients: PatientOption[];
   defaultPatientId?: string;
 }) {
-  const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [patientId, setPatientId] = useState(defaultPatientId || "");
@@ -69,13 +67,20 @@ export function SmartSessionForm({
         const fd = new FormData(e.currentTarget);
         setError(null);
         startTransition(async () => {
-          const res = await createSessionNoteAction(fd);
-          if (!res.ok) {
-            setError(res.error);
-            return;
+          try {
+            const res = await createSessionNoteAction(fd);
+            if (!res.ok) {
+              setError(res.error);
+              return;
+            }
+            // Navigation hard : évite le crash RSC
+            // « chunk.reason.enqueueModel is not a function » (Next 16 + router.push/refresh).
+            window.location.assign(`/patients/${res.patientId}`);
+          } catch (err) {
+            const message =
+              err instanceof Error ? err.message : "Erreur à l’enregistrement";
+            setError(message);
           }
-          router.push(`/patients/${res.patientId}`);
-          router.refresh();
         });
       }}
     >

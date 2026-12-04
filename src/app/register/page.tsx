@@ -4,15 +4,18 @@ import { Button, Field, Input, Panel } from "@/components/ui";
 
 export default function RegisterPage() {
   return (
-    <div className="app-canvas flex min-h-screen items-center justify-center px-4 py-12">
-      <Panel className="w-full max-w-lg">
+    <div className="auth-canvas flex min-h-screen items-center justify-center px-4 py-12">
+      <Panel className="w-full max-w-lg shadow-[var(--shadow)]">
         <Link
           href="/"
-          className="font-[family-name:var(--font-display)] text-2xl text-[var(--ink)]"
+          className="font-[family-name:var(--font-display)] text-2xl tracking-tight text-[var(--ink)]"
         >
           Kiné<span className="text-[var(--brand)]">opolos</span>
         </Link>
-        <h1 className="mt-6 text-2xl font-bold">Créer votre cabinet</h1>
+        <div className="mt-5 h-1 w-10 rounded-full bg-[linear-gradient(90deg,var(--brand),var(--accent))]" />
+        <h1 className="mt-4 font-[family-name:var(--font-display)] text-2xl text-[var(--ink)]">
+          Créer votre cabinet
+        </h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
           Essai gratuit 14 jours · plan Solo activable ensuite
         </p>

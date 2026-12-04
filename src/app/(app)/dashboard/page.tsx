@@ -74,13 +74,13 @@ export default async function DashboardPage() {
           <div className="flex gap-2">
             <Link
               href="/patients/nouveau"
-              className="rounded-xl bg-[var(--brand)] px-4 py-2.5 text-sm font-semibold text-white"
+              className="inline-flex items-center rounded-xl bg-[linear-gradient(135deg,var(--brand)_0%,var(--brand-mid)_100%)] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_10px_22px_-14px_rgba(12,107,111,0.85)] transition hover:-translate-y-0.5"
             >
               Nouveau patient
             </Link>
             <Link
               href="/agenda"
-              className="rounded-xl border border-[var(--line)] bg-white px-4 py-2.5 text-sm font-semibold"
+              className="inline-flex items-center rounded-xl border border-[var(--line)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--brand)]/35 hover:bg-[var(--mist)]"
             >
               Agenda
             </Link>

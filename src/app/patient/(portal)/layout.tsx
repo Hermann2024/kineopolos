@@ -11,10 +11,13 @@ export default async function PatientPortalLayout({
 
   return (
     <div className="app-canvas min-h-screen">
-      <header className="border-b border-[var(--line)] bg-white/80 backdrop-blur">
+      <header className="app-topbar sticky top-0 z-10 backdrop-blur-md">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
           <div>
-            <Link href="/patient" className="font-[family-name:var(--font-display)] text-xl">
+            <Link
+              href="/patient"
+              className="font-[family-name:var(--font-display)] text-xl tracking-tight"
+            >
               Kiné<span className="text-[var(--brand)]">opolos</span>
             </Link>
             <p className="text-xs text-[var(--muted)]">

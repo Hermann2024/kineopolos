@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import {
   addDays,
   addMonths,
@@ -11,7 +11,7 @@ import {
   format,
   isSameDay,
   isSameMonth,
-  isToday,
+  parseISO,
   startOfDay,
   startOfMonth,
   startOfWeek,
@@ -27,6 +27,14 @@ import {
 import { cn } from "@/lib/utils";
 import { updateAppointmentStatusAction } from "@/lib/actions/appointments";
 import { Button } from "./ui";
+
+/** Parse yyyy-MM-dd en date locale (évite le décalage UTC de `new Date('yyyy-MM-dd')`). */
+function parseLocalDate(value: string) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return parseISO(`${value}T12:00:00`);
+  }
+  return new Date(value);
+}
 
 export type CalendarEvent = {
   id: string;
@@ -73,10 +81,18 @@ export function ModernCalendar({
   initialView?: View;
   events: CalendarEvent[];
 }) {
-  const [anchor, setAnchor] = useState(() => startOfDay(new Date(initialDate)));
+  const [anchor, setAnchor] = useState(() => startOfDay(parseLocalDate(initialDate)));
   const [view, setView] = useState<View>(initialView);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  /** Evite mismatch SSR/client sur isToday() et la ligne « maintenant ». */
+  const [now, setNow] = useState<Date | null>(null);
+
+  useEffect(() => {
+    setNow(new Date());
+    const id = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const weekStart = startOfWeek(anchor, { weekStartsOn: 1 });
   const weekDays = eachDayOfInterval({
@@ -129,12 +145,21 @@ export function ModernCalendar({
   function DayColumn({ day, compact }: { day: Date; compact?: boolean }) {
     const key = format(day, "yyyy-MM-dd");
     const dayEvents = eventsByDay.get(key) || [];
-    const now = new Date();
-    const showNow = isToday(day) && now.getHours() >= HOUR_START && now.getHours() < HOUR_END;
-    const nowTop = minutesFromStart(now) * PX_PER_MIN;
+    const today = now ? isSameDay(day, now) : false;
+    const showNow =
+      !!now &&
+      today &&
+      now.getHours() >= HOUR_START &&
+      now.getHours() < HOUR_END;
+    const nowTop = now ? minutesFromStart(now) * PX_PER_MIN : 0;
 
     return (
-      <div className="relative min-w-0 flex-1 border-l border-[var(--line)] first:border-l-0">
+      <div
+        className={cn(
+          "relative min-w-[4.75rem] flex-1 border-l border-[var(--line)] first:border-l-0 sm:min-w-0",
+          compact && "min-w-0",
+        )}
+      >
         {!compact ? (
           <button
             type="button"
@@ -143,8 +168,8 @@ export function ModernCalendar({
               setView("day");
             }}
             className={cn(
-              "sticky top-0 z-10 flex w-full flex-col items-center border-b border-[var(--line)] bg-white/90 px-1 py-2 backdrop-blur",
-              isToday(day) && "bg-[var(--brand-soft)]/80",
+              "sticky top-0 z-10 flex w-full flex-col items-center border-b border-[var(--line)] bg-white/95 px-1 py-2 backdrop-blur",
+              today && "bg-[var(--brand-soft)]/85 cal-today-pulse",
             )}
           >
             <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--muted)]">
@@ -153,7 +178,7 @@ export function ModernCalendar({
             <span
               className={cn(
                 "mt-0.5 flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold",
-                isToday(day) && "bg-[var(--brand)] text-white",
+                today && "bg-[var(--brand)] text-white shadow-sm",
               )}
             >
               {format(day, "d")}
@@ -223,39 +248,69 @@ export function ModernCalendar({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white/80 shadow-sm backdrop-blur">
-      <div className="flex flex-wrap items-center gap-3 border-b border-[var(--line)] px-4 py-3">
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => go(-1)}
-            className="rounded-xl border border-[var(--line)] p-2 hover:bg-[var(--mist)]"
-            aria-label="Précédent"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setAnchor(startOfDay(new Date()))}
-            className="rounded-xl border border-[var(--line)] px-3 py-2 text-sm font-semibold hover:bg-[var(--mist)]"
-          >
-            Aujourd&apos;hui
-          </button>
-          <button
-            type="button"
-            onClick={() => go(1)}
-            className="rounded-xl border border-[var(--line)] p-2 hover:bg-[var(--mist)]"
-            aria-label="Suivant"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
+    <div className="cal-shell overflow-hidden rounded-2xl border border-[var(--line)] bg-white/90 shadow-[var(--shadow-sm)] backdrop-blur">
+      <div className="cal-toolbar flex flex-col gap-3 border-b border-[var(--line)] px-3 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:px-4">
+        <div className="flex items-center justify-between gap-2 sm:justify-start">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => go(-1)}
+              className="rounded-xl border border-[var(--line)] bg-white p-2 hover:bg-[var(--mist)]"
+              aria-label="Précédent"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setAnchor(startOfDay(now || new Date()))}
+              className="rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm font-semibold hover:bg-[var(--mist)]"
+            >
+              Aujourd&apos;hui
+            </button>
+            <button
+              type="button"
+              onClick={() => go(1)}
+              className="rounded-xl border border-[var(--line)] bg-white p-2 hover:bg-[var(--mist)]"
+              aria-label="Suivant"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="flex rounded-xl border border-[var(--line)] bg-[var(--mist)]/70 p-1 sm:hidden">
+            {(
+              [
+                { id: "day", label: "Jour", icon: CalendarDays },
+                { id: "week", label: "Semaine", icon: CalendarRange },
+                { id: "month", label: "Mois", icon: LayoutGrid },
+              ] as const
+            ).map((v) => {
+              const Icon = v.icon;
+              return (
+                <button
+                  key={v.id}
+                  type="button"
+                  onClick={() => setView(v.id)}
+                  className={cn(
+                    "inline-flex items-center justify-center rounded-lg p-2 text-sm font-semibold transition",
+                    view === v.id
+                      ? "bg-white text-[var(--ink)] shadow-sm"
+                      : "text-[var(--muted)] hover:text-[var(--ink)]",
+                  )}
+                  aria-label={v.label}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <h2 className="min-w-0 flex-1 font-[family-name:var(--font-display)] text-xl capitalize tracking-tight">
+        <h2 className="min-w-0 font-[family-name:var(--font-display)] text-lg capitalize tracking-tight text-[var(--ink)] sm:flex-1 sm:text-xl">
           {title}
         </h2>
 
-        <div className="flex rounded-xl border border-[var(--line)] bg-[var(--mist)]/60 p-1">
+        <div className="hidden rounded-xl border border-[var(--line)] bg-[var(--mist)]/70 p-1 sm:flex">
           {(
             [
               { id: "day", label: "Jour", icon: CalendarDays },
@@ -277,7 +332,7 @@ export function ModernCalendar({
                 )}
               >
                 <Icon className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">{v.label}</span>
+                <span>{v.label}</span>
               </button>
             );
           })}
@@ -296,6 +351,7 @@ export function ModernCalendar({
               const key = format(day, "yyyy-MM-dd");
               const dayEvents = eventsByDay.get(key) || [];
               const inMonth = isSameMonth(day, anchor);
+              const todayCell = now ? isSameDay(day, now) : false;
               return (
                 <button
                   key={key}
@@ -307,13 +363,13 @@ export function ModernCalendar({
                   className={cn(
                     "min-h-[88px] rounded-xl border border-transparent p-1.5 text-left transition hover:border-[var(--brand)] hover:bg-[var(--brand-soft)]/40 sm:min-h-[110px]",
                     inMonth ? "bg-[var(--mist)]/40" : "bg-transparent opacity-45",
-                    isToday(day) && "border-[var(--brand)] bg-[var(--brand-soft)]/50",
+                    todayCell && "border-[var(--brand)] bg-[var(--brand-soft)]/50",
                   )}
                 >
                   <span
                     className={cn(
                       "mb-1 inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold",
-                      isToday(day) && "bg-[var(--brand)] text-white",
+                      todayCell && "bg-[var(--brand)] text-white",
                     )}
                   >
                     {format(day, "d")}
@@ -344,14 +400,14 @@ export function ModernCalendar({
           </div>
         </div>
       ) : (
-        <div className="flex max-h-[min(72vh,820px)] overflow-auto">
-          <div className="sticky left-0 z-20 w-14 shrink-0 border-r border-[var(--line)] bg-white/95">
+        <div className="cal-grid-scroll flex max-h-[min(72vh,820px)] overflow-auto">
+          <div className="sticky left-0 z-20 w-12 shrink-0 border-r border-[var(--line)] bg-white/98 sm:w-14">
             <div className={view === "week" ? "h-[61px]" : "h-0"} />
             <div className="relative" style={{ height: gridHeight }}>
               {HOURS.map((h) => (
                 <div
                   key={h}
-                  className="absolute right-2 -translate-y-1/2 text-[11px] font-medium text-[var(--muted)]"
+                  className="absolute right-1.5 -translate-y-1/2 text-[10px] font-medium tabular-nums text-[var(--muted)] sm:right-2 sm:text-[11px]"
                   style={{ top: (h - HOUR_START) * 60 * PX_PER_MIN }}
                 >
                   {String(h).padStart(2, "0")}:00
@@ -360,7 +416,7 @@ export function ModernCalendar({
             </div>
           </div>
 
-          <div className="flex min-w-0 flex-1">
+          <div className={cn("flex flex-1", view === "week" ? "min-w-[34rem] sm:min-w-0" : "min-w-0")}>
             {view === "day" ? (
               <DayColumn day={anchor} compact />
             ) : (

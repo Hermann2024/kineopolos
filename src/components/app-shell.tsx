@@ -103,9 +103,9 @@ function NavLinks({
                   href={link.href}
                   onClick={onNavigate}
                   className={cn(
-                    "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition",
+                    "app-nav-link flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition",
                     active
-                      ? "bg-[var(--brand)] text-white shadow-[0_8px_18px_-12px_rgba(12,107,111,0.85)]"
+                      ? "is-active text-white shadow-[0_10px_22px_-14px_rgba(12,107,111,0.9)]"
                       : "text-[var(--muted)] hover:bg-[var(--mist)] hover:text-[var(--ink)]",
                   )}
                 >
@@ -136,7 +136,7 @@ export function AppShell({
     <div className="min-h-screen app-canvas">
       <PwaChrome />
       <div className="mx-auto flex min-h-screen max-w-[1440px]">
-        <aside className="hidden w-[272px] shrink-0 flex-col border-r border-[var(--line)] bg-white/75 p-5 backdrop-blur-md lg:flex">
+        <aside className="app-aside hidden w-[272px] shrink-0 flex-col border-r border-[var(--line)] p-5 backdrop-blur-md lg:flex">
           <Link href="/dashboard" className="mb-6 block">
             <div className="font-[family-name:var(--font-display)] text-2xl tracking-tight text-[var(--ink)]">
               Kiné<span className="text-[var(--brand)]">opolos</span>
@@ -151,7 +151,7 @@ export function AppShell({
           <form action={logoutAction} className="mt-4 border-t border-[var(--line)] pt-4">
             <button
               type="submit"
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--muted)] hover:bg-[var(--mist)] hover:text-[var(--ink)]"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--muted)] transition hover:bg-[var(--mist)] hover:text-[var(--ink)]"
             >
               <LogOut className="h-4 w-4" />
               Déconnexion
@@ -160,24 +160,24 @@ export function AppShell({
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--line)] bg-white/85 px-4 py-3 backdrop-blur-md lg:px-8">
+          <header className="app-topbar sticky top-0 z-20 flex items-center justify-between gap-3 px-4 py-3 backdrop-blur-md lg:px-8">
             <button
               type="button"
-              className="rounded-xl p-2 text-[var(--ink)] hover:bg-[var(--mist)] lg:hidden"
+              className="rounded-xl p-2 text-[var(--ink)] transition hover:bg-[var(--mist)] lg:hidden"
               onClick={() => setOpen((v) => !v)}
               aria-label="Menu"
             >
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
             <div className="lg:hidden">
-              <span className="font-[family-name:var(--font-display)] text-lg">
+              <span className="font-[family-name:var(--font-display)] text-lg tracking-tight">
                 Kiné<span className="text-[var(--brand)]">opolos</span>
               </span>
             </div>
 
             <Link
               href="/profil"
-              className="ml-auto flex items-center gap-3 rounded-2xl border border-transparent px-2 py-1.5 transition hover:border-[var(--line)] hover:bg-white"
+              className="ml-auto flex items-center gap-3 rounded-2xl border border-transparent px-2 py-1.5 transition hover:border-[var(--line)] hover:bg-white/90"
             >
               <div className="hidden text-right sm:block">
                 <p className="text-sm font-semibold text-[var(--ink)]">
@@ -192,12 +192,12 @@ export function AppShell({
           </header>
 
           {open ? (
-            <div className="max-h-[70vh] overflow-y-auto border-b border-[var(--line)] bg-white p-4 lg:hidden">
+            <div className="app-mobile-drawer max-h-[70vh] overflow-y-auto border-b border-[var(--line)] p-4 lg:hidden">
               <NavLinks pathname={pathname} onNavigate={() => setOpen(false)} />
               <form action={logoutAction} className="mt-4">
                 <button
                   type="submit"
-                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--muted)] hover:bg-[var(--mist)]"
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--muted)] transition hover:bg-[var(--mist)]"
                 >
                   <LogOut className="h-4 w-4" />
                   Déconnexion
@@ -206,7 +206,9 @@ export function AppShell({
             </div>
           ) : null}
 
-          <main className="flex-1 px-4 py-6 lg:px-8 lg:py-7">{children}</main>
+          <main className="animate-rise flex-1 px-3.5 py-4 sm:px-5 sm:py-6 lg:px-8 lg:py-7">
+            {children}
+          </main>
         </div>
       </div>
     </div>

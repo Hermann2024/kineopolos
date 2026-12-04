@@ -26,7 +26,13 @@ export default async function AgendaPage({
 }) {
   const session = await requireSession();
   const { day, view } = await searchParams;
-  const base = day ? startOfDay(new Date(day)) : startOfDay(new Date());
+  const base = day
+    ? startOfDay(
+        /^\d{4}-\d{2}-\d{2}$/.test(day)
+          ? new Date(`${day}T12:00:00`)
+          : new Date(day),
+      )
+    : startOfDay(new Date());
   const initialView =
     view === "day" || view === "month" || view === "week" ? view : "week";
 

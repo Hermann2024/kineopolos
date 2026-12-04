@@ -13,11 +13,13 @@ export function Button({
       className={cn(
         "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-200 disabled:pointer-events-none disabled:opacity-50",
         variant === "primary" &&
-          "bg-[var(--brand)] text-white shadow-[0_8px_20px_-12px_rgba(12,107,111,0.7)] hover:bg-[var(--brand-dark)] hover:-translate-y-0.5",
+          "bg-[linear-gradient(135deg,var(--brand)_0%,var(--brand-mid)_100%)] text-white shadow-[0_10px_24px_-14px_rgba(12,107,111,0.85)] hover:brightness-[1.03] hover:-translate-y-0.5 active:translate-y-0",
         variant === "secondary" &&
-          "border border-[var(--line)] bg-white text-[var(--ink)] hover:border-[var(--brand)]/40 hover:bg-[var(--mist)]",
-        variant === "ghost" && "text-[var(--muted)] hover:bg-[var(--mist)] hover:text-[var(--ink)]",
-        variant === "danger" && "bg-[var(--danger)] text-white hover:brightness-95",
+          "border border-[var(--line)] bg-white/95 text-[var(--ink)] shadow-[var(--shadow-inset)] hover:border-[var(--brand)]/35 hover:bg-[var(--mist)]",
+        variant === "ghost" &&
+          "text-[var(--muted)] hover:bg-[var(--mist)] hover:text-[var(--ink)]",
+        variant === "danger" &&
+          "bg-[var(--danger)] text-white shadow-[0_10px_22px_-14px_rgba(194,59,76,0.7)] hover:brightness-95",
         className,
       )}
       {...props}
@@ -25,34 +27,21 @@ export function Button({
   );
 }
 
+const fieldControl =
+  "w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--ink)] outline-none transition placeholder:text-[var(--muted)]/70 focus:border-[var(--brand)] focus:shadow-[var(--focus-ring)]";
+
 export function Input({
   className,
   ...props
 }: InputHTMLAttributes<HTMLInputElement>) {
-  return (
-    <input
-      className={cn(
-        "w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--ink)] outline-none transition placeholder:text-[var(--muted)]/70 focus:border-[var(--brand)] focus:ring-4 focus:ring-[var(--brand-soft)]/70",
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <input className={cn(fieldControl, className)} {...props} />;
 }
 
 export function Textarea({
   className,
   ...props
 }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return (
-    <textarea
-      className={cn(
-        "w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--ink)] outline-none transition placeholder:text-[var(--muted)]/70 focus:border-[var(--brand)] focus:ring-4 focus:ring-[var(--brand-soft)]/70",
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <textarea className={cn(fieldControl, "min-h-[5.5rem] resize-y", className)} {...props} />;
 }
 
 export function Select({
@@ -61,13 +50,7 @@ export function Select({
   ...props
 }: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select
-      className={cn(
-        "w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--brand)] focus:ring-4 focus:ring-[var(--brand-soft)]/70",
-        className,
-      )}
-      {...props}
-    >
+    <select className={cn(fieldControl, className)} {...props}>
       {children}
     </select>
   );
@@ -109,12 +92,12 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tracking-wide",
         tone === "neutral" && "bg-[var(--mist)] text-[var(--ink)]",
-        tone === "success" && "bg-emerald-50 text-emerald-800",
-        tone === "warn" && "bg-amber-50 text-amber-800",
-        tone === "danger" && "bg-rose-50 text-rose-700",
-        tone === "brand" && "bg-[var(--brand-soft)] text-[var(--brand-dark)]",
+        tone === "success" && "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-100",
+        tone === "warn" && "bg-amber-50 text-amber-900 ring-1 ring-amber-100",
+        tone === "danger" && "bg-rose-50 text-rose-700 ring-1 ring-rose-100",
+        tone === "brand" && "bg-[var(--brand-soft)] text-[var(--brand-dark)] ring-1 ring-[var(--brand)]/10",
       )}
     >
       {children}
@@ -129,11 +112,7 @@ export function Panel({
   children: ReactNode;
   className?: string;
 }) {
-  return (
-    <div className={cn("surface-card p-5 sm:p-6", className)}>
-      {children}
-    </div>
-  );
+  return <div className={cn("surface-card p-5 sm:p-6", className)}>{children}</div>;
 }
 
 export function PageHeader({
@@ -146,9 +125,10 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="font-[family-name:var(--font-display)] text-[1.85rem] leading-tight tracking-tight text-[var(--ink)] sm:text-3xl">
+        <div className="mb-2 h-1 w-10 rounded-full bg-[linear-gradient(90deg,var(--brand),var(--accent))]" />
+        <h1 className="font-[family-name:var(--font-display)] text-[1.85rem] leading-tight tracking-tight text-[var(--ink)] sm:text-[2rem]">
           {title}
         </h1>
         {subtitle ? (
@@ -172,7 +152,7 @@ export function EmptyState({
   return (
     <div className="rounded-2xl border border-dashed border-[var(--line)] bg-[var(--surface-2)] px-6 py-12 text-center">
       <p className="font-semibold text-[var(--ink)]">{title}</p>
-      <p className="mt-1 text-sm text-[var(--muted)]">{description}</p>
+      <p className="mx-auto mt-1 max-w-md text-sm text-[var(--muted)]">{description}</p>
     </div>
   );
 }

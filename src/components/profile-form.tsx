@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { updateProfileAction } from "@/lib/actions/settings";
-import { Button, Field, Input, Panel, PanelTitle} from "./ui";
+import { Button, Field, Input, Panel, PanelTitle } from "./ui";
 
 const COLORS = ["#0D7377", "#2A9D8F", "#E9B44C", "#E76F51", "#264653", "#457B9D"];
 
